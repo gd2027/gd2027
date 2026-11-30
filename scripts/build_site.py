@@ -167,7 +167,8 @@ def home():
   <div class="body-copy"><p>We are pleased to invite you to participate in the 24th {e(DATA['title'])} ({e(DATA['short_name'])}), which will be held in {e(DATA['city'])}, {e(DATA['country'])}, from <strong>{e(DATA['dates'].replace('–', ' to '))}</strong>.</p>
   <p>The conference will be hosted by the {e(DATA['department'])} at the {e(DATA['university'])}.</p>
   <p>The conference will bring together researchers and practitioners working on gas discharges and their applications. Topics span low- to high-pressure plasmas and thermal to non-thermal plasmas, with applications including pulsed-power technology, light sources, switchgear, environmental technologies and medicine.</p>
-  <p><strong>Call for Abstracts is now open.</strong> <a href="submissions.html">Abstract submission</a></p></div>
+  <p><strong>Call for Abstracts is now open.</strong> <a href="submissions.html">Abstract submission</a></p>
+  <p>For any enquiries, please contact <strong><a href="mailto:{e(DATA['email'])}">{e(DATA['email'])}</a></strong>.</p></div>
   {key_dates()}
   {executive_management_committee()}
   </article>
@@ -263,7 +264,17 @@ def submissions():
 def venue():
     heading = page_heading('Venue', 'Liverpool.<br>A place to connect.', f"GD2027 will be hosted by the {e(DATA['department'])} at the {e(DATA['university'])}, {e(DATA['city'])}, {e(DATA['country'])}.")
     return heading + f'''<section class="page-content"><div class="wrap"><figure class="venue-photo"><img src="assets/images/liverpool-waterfront.jpg" alt="Liverpool waterfront, including the Royal Liver Building, viewed from the Mersey" width="4320" height="2430"><figcaption>Liverpool waterfront. Photograph by <a href="https://commons.wikimedia.org/wiki/File:Liverpool_skyline_from_the_Mersey_Ferry_-_2012-05-27.JPG" target="_blank" rel="noopener noreferrer">Rept0n1x / Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>.</figcaption></figure>
-  <div class="content-grid"><div class="venue-copy"><span class="eyebrow red">Our host</span><h2>{e(DATA['university'])}</h2><p>We look forward to welcoming researchers and practitioners to {e(DATA['city'])} for GD2027.</p><p>The conference will take place from {e(DATA['dates'])} and will be hosted by the {e(DATA['department'])}.</p><h3 id="travel">Planning your visit</h3><p>Detailed information about conference rooms, travel and accommodation will be published here as arrangements are confirmed.</p><a class="button light" href="{e(DATA['map_url'])}" target="_blank" rel="noopener noreferrer">View the university on Google Maps</a></div>
+  <div class="content-grid"><div class="venue-copy"><span class="eyebrow red">Our host</span><h2>{e(DATA['university'])}</h2><p>We look forward to welcoming researchers and practitioners to {e(DATA['city'])} for GD2027.</p><p>The conference will take place from {e(DATA['dates'])} and will be hosted by the {e(DATA['department'])}.</p>
+  <h3 id="travel">Planning your visit</h3>
+  <p><strong>Liverpool Lime Street</strong> is the closest mainline railway station to the University of Liverpool. Allow about 15 minutes to walk from the station to the Department of Electrical Engineering and Electronics via Brownlow Hill.</p>
+  <ul>
+    <li><strong>From Liverpool John Lennon Airport.</strong> Take an airport bus to Liverpool South Parkway, then take a train to Liverpool Lime Street. <a href="https://www.liverpoolairport.com/prepare/getting-to-and-from/by-rail">Airport bus and rail connections</a></li>
+    <li><strong>From Manchester Airport or Manchester city centre.</strong> Take a train to Liverpool Lime Street from Manchester Airport station or Manchester Piccadilly.</li>
+    <li><strong>From London.</strong> Take a direct train from London Euston to Liverpool Lime Street. If you are flying into London, travel to Euston first.</li>
+    <li><strong>From Liverpool South Parkway.</strong> Take a train that calls at Liverpool Lime Street.</li>
+  </ul>
+  <p>Check train times for your travel dates on <a href="https://www.nationalrail.co.uk/">National Rail</a>. Conference room and accommodation details will be added here once confirmed.</p>
+  <a class="button light" href="{e(DATA['map_url'])}" target="_blank" rel="noopener noreferrer">View the university on Google Maps</a></div>
   <aside class="detail-panel"><span class="eyebrow red">At a glance</span><div class="detail-row"><span class="label">When</span>{e(DATA['dates'])}</div><div class="detail-row"><span class="label">Host institution</span>{e(DATA['university'])}</div><div class="detail-row"><span class="label">Host department</span>{e(DATA['department'])}</div><div class="detail-row"><span class="label">City</span>{e(DATA['city'])}, {e(DATA['country'])}</div><div class="detail-row"><span class="label">Enquiries</span><a href="mailto:{e(DATA['email'])}">{e(DATA['email'])}</a></div></aside></div>
 </div></section>'''
 
