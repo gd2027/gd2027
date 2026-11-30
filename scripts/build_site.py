@@ -252,9 +252,8 @@ def submissions():
         f'<div class="detail-row"><span class="label">{e(label)}</span>{deadline(key)}</div>'
         for label, key in submission_milestones()
     )
-    notice = download_row('call_for_abstracts', 'Original conference notice', 'Archived Word announcement. See the key dates for the current schedule.')
     submit = form_link('abstract_submission_url', 'Submit an abstract', 'text-link')
-    return heading + f'''<section class="page-content"><div class="wrap content-grid"><div><h2>Submission templates</h2><p>Use the abstract template below to prepare your submission. Authors of accepted abstracts will be invited to submit a full paper.</p><div class="download-list">{template_downloads()}{notice}</div>
+    return heading + f'''<section class="page-content"><div class="wrap content-grid"><div><h2>Submission templates</h2><p>Use the abstract template below to prepare your submission. Authors of accepted abstracts will be invited to submit a full paper.</p><div class="download-list">{template_downloads()}</div>
   <div class="submission-notice"><h2>Call for abstracts</h2><p>Explore the <a href="scientific-topics.html">scientific topics</a> before submitting your abstract.</p><div class="download-list"><div class="download-row"><div class="download-icon">{icon("file", "file-icon")}<div><h3>Online submission form</h3><p>Microsoft Forms</p></div></div>{submit}</div></div>
   <p>For enquiries, please contact <a href="mailto:{e(DATA['email'])}">{e(DATA['email'])}</a>.</p></div>
   </div><aside><div class="detail-panel"><h2>Deadlines and updates</h2>{milestones}<a class="button light" href="{KEY_DATES_URL}">All key dates</a></div><div class="info-note"><a href="mailto:{e(DATA['email'])}">Contact the organising team</a></div></aside>
@@ -310,7 +309,7 @@ def main():
     page_contents = [
         ('index.html', CONFERENCE_NAME, f"{CONFERENCE_NAME} (GD2027), {DATA['dates']}, {DATA['university']}, {DATA['country']}.", home()),
         ('scientific-topics.html', 'Scientific topics', 'Explore the scientific scope of GD2027: gas discharges, thermal and non-thermal plasmas, pulsed power, light sources, switchgear, environmental and medical applications.', scientific_topics()),
-        ('submissions.html', 'Abstracts & downloads', 'Download the GD2027 call for abstracts and find the latest information on abstract and full paper templates, deadlines and submissions.', submissions()),
+        ('submissions.html', 'Abstracts & downloads', 'Submit an abstract for GD2027, download abstract and full paper templates, and check submission deadlines.', submissions()),
         ('venue.html', 'Venue', 'GD2027 at the University of Liverpool, hosted by the Department of Electrical Engineering and Electronics, 12–17 September 2027.', venue()),
     ]
     pages = {
