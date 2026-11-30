@@ -24,6 +24,7 @@ def icon(name, cls=''):
         'calendar': '<rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M7 3v5m10-5v5M7 14h3m4 0h3m-10 3h3"/>',
         'pin': '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
         'globe': '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5h14M5 17.5h14"/>',
+        'mail': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
         'file': '<path d="M5 2h9l5 5v15H5Z"/><path d="M14 2v6h5M8 12h8M8 16h8"/>',
         'menu': '<path d="M3 6h18M3 12h18M3 18h18"/>',
     }
@@ -71,9 +72,12 @@ def header(active):
 </div></header>'''
 
 
-def footer():
-    return f'''<section class="contact-strip" aria-labelledby="contact-heading"><div class="wrap"><div><h2 id="contact-heading">Let’s stay connected.</h2><p>For conference enquiries, please contact the organising team.</p></div><a href="mailto:{e(DATA['email'])}">{e(DATA['email'])} {ARROW}</a></div></section>
-<footer class="site-footer"><div class="wrap">
+def footer(show_contact):
+    contact = ''
+    if show_contact:
+        contact = f'''<section class="contact-strip" aria-labelledby="contact-heading"><div class="wrap"><div><h2 id="contact-heading">Let’s stay connected.</h2><p>For conference enquiries, please contact the organising team.</p></div><a href="mailto:{e(DATA['email'])}">{e(DATA['email'])} {ARROW}</a></div></section>
+'''
+    return f'''{contact}<footer class="site-footer"><div class="wrap">
   <div class="footer-main"><div><div class="footer-title">GD2027</div><p>{e(CONFERENCE_NAME)}<br>{e(DATA['dates'])} · {e(DATA['city'])}, {e(DATA['country'])}</p></div><nav class="footer-links" aria-label="Footer navigation"><a href="submissions.html">Abstracts & downloads</a><a href="{KEY_DATES_URL}">Key dates</a><a href="venue.html">Venue</a></nav></div>
   <div class="footer-bottom"><p>Hosted by the {e(DATA['department'])}, {e(DATA['university'])}.</p><p>Waterfront photograph: <a href="https://commons.wikimedia.org/wiki/File:Liverpool_skyline_from_the_Mersey_Ferry_-_2012-05-27.JPG" target="_blank" rel="noopener noreferrer">Rept0n1x / Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></p></div>
 </div></footer>'''
@@ -100,7 +104,7 @@ def page(filename, title, description, main):
 <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/css/style.css?v={style_version}"><script src="assets/js/main.js?v={script_version}" defer></script>
 <script type="application/ld+json">{structured_json}</script>
 <noscript><style>@media(max-width:960px){{.site-header{{position:static}}.header-inner{{flex-wrap:wrap;padding-block:18px}}.menu-toggle{{display:none}}.site-nav{{display:flex;position:static;flex-direction:row;flex-wrap:wrap;box-shadow:none;padding:0;border:0}}.site-nav a{{padding:8px 10px}}}}</style></noscript>
-</head><body>{header(filename)}<main id="main">{main}</main>{footer()}</body></html>
+</head><body>{header(filename)}<main id="main">{main}</main>{footer(show_contact=filename != 'index.html')}</body></html>
 '''
 
 
@@ -113,16 +117,14 @@ def deadline(key):
 
 
 def submission_milestones():
-    paper_milestone = (
-        ('Full paper submission deadline', 'full_paper_deadline') if DATA.get('full_paper_deadline')
-        else ('Release of full paper submission details', 'full_paper_release_date')
-    )
-    return [
+    milestones = [
         ('Abstract submissions close', 'abstract_deadline'),
-        paper_milestone,
         ('Early registration and payment deadline', 'early_registration_deadline'),
         ('Registration and payment deadline', 'registration_deadline'),
     ]
+    if DATA.get('full_paper_deadline'):
+        milestones.insert(1, ('Full paper submission deadline', 'full_paper_deadline'))
+    return milestones
 
 
 def topic_keywords():
@@ -159,6 +161,7 @@ def home():
   <div class="fact">{icon('calendar')}<div><span class="label">Save the date</span><strong>{e(DATA['dates'])}</strong></div></div>
   <div class="fact">{icon('pin')}<div><span class="label">Our host</span><strong>{e(DATA['university'])}</strong></div></div>
   <div class="fact">{icon('globe')}<div><span class="label">An international meeting</span><strong>Gas discharges & their applications</strong></div></div>
+  <div class="fact">{icon('mail')}<strong>contact: <a href="mailto:{e(DATA['email'])}">{e(DATA['email'])}</a></strong></div>
 </div></section>
 <section class="section about-section" aria-labelledby="about-heading"><div class="wrap welcome-grid">
   <article class="welcome-copy"><h2 id="about-heading">About GD2027</h2>
@@ -166,6 +169,7 @@ def home():
   <p>The series covers gas discharges across a range of pressures and temperatures, including thermal and non-thermal plasmas. Applications include pulsed power, lighting, switchgear, environmental technologies and medicine.</p>
   <p><a href="scientific-topics.html">View the scientific topics</a>.</p></div>
   {key_dates()}
+  {executive_management_committee()}
   </article>
   {local_guide()}
 </div></section>
@@ -182,10 +186,7 @@ def key_dates():
     milestones = [
         ('launch_month', 'Abstract submissions open'),
         ('abstract_deadline', 'Abstract submissions close'),
-        ('abstract_notification_date', 'Abstract review, acceptance notifications and invitations to submit full papers'),
-        ('full_paper_release_date', 'Release of full paper submission details'),
         ('full_paper_deadline', 'Full paper submission deadline'),
-        ('full_paper_notification_date', 'Full paper review and notification of decisions'),
         ('early_registration_deadline', 'Early registration and payment deadline'),
         ('registration_deadline', 'Registration and payment deadline'),
         ('dates', 'GD2027 conference at the University of Liverpool'),
@@ -202,6 +203,19 @@ def key_dates():
   <div class="section-heading"><h2 id="dates-heading">Key dates</h2><a class="text-link" href="documents/gd2027-conference.ics" download>Add conference to calendar</a></div>
   <table class="date-table" aria-labelledby="dates-heading"><thead><tr><th scope="col">Dates</th><th scope="col">Activities</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
 </div></section>'''
+
+
+def executive_management_committee():
+    members = DATA.get('executive_management_committee', [])
+    if members:
+        items = ''.join(f'<li>{e(member)}</li>' for member in members)
+        content = f'<ul class="body-copy">{items}</ul>'
+    else:
+        content = '<p class="body-copy">Committee members to be announced.</p>'
+    return f'''<section class="committee" id="executive-management-committee" aria-labelledby="committee-heading">
+  <h2 id="committee-heading">Executive Management Committee</h2>
+  {content}
+</section>'''
 
 
 def download_row(key, title, explanation):
