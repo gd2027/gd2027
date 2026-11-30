@@ -69,15 +69,9 @@ def header(active):
 </div></header>'''
 
 
-def footer(show_contact):
-    contact = ''
-    if show_contact:
-        contact = f'''<section class="contact-strip" aria-labelledby="contact-heading"><div class="wrap"><div><h2 id="contact-heading">Let’s stay connected.</h2><p>For conference enquiries, please contact the organising team.</p></div><a href="mailto:{e(DATA['email'])}">{e(DATA['email'])}</a></div></section>
+def contact_strip():
+    return f'''<section class="contact-strip" aria-labelledby="contact-heading"><div class="wrap"><div><h2 id="contact-heading">Let’s stay connected.</h2><p>For conference enquiries, please contact the organising team.</p></div><a href="mailto:{e(DATA['email'])}">{e(DATA['email'])}</a></div></section>
 '''
-    return f'''{contact}<footer class="site-footer"><div class="wrap">
-  <div class="footer-main"><div><div class="footer-title">GD2027</div><p>{e(CONFERENCE_NAME)}<br>{e(DATA['dates'])} · {e(DATA['city'])}, {e(DATA['country'])}</p></div><nav class="footer-links" aria-label="Footer navigation"><a href="submissions.html">Abstracts & downloads</a><a href="{KEY_DATES_URL}">Key dates</a><a href="venue.html">Venue</a></nav></div>
-  <div class="footer-bottom"><p>Hosted by the {e(DATA['department'])}, {e(DATA['university'])}.</p><p>Waterfront photograph: <a href="https://commons.wikimedia.org/wiki/File:Liverpool_skyline_from_the_Mersey_Ferry_-_2012-05-27.JPG" target="_blank" rel="noopener noreferrer">Rept0n1x / Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></p></div>
-</div></footer>'''
 
 
 def page(filename, title, description, main):
@@ -101,7 +95,7 @@ def page(filename, title, description, main):
 <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/css/style.css?v={style_version}"><script src="assets/js/main.js?v={script_version}" defer></script>
 <script type="application/ld+json">{structured_json}</script>
 <noscript><style>@media(max-width:960px){{.site-header{{position:static}}.header-inner{{flex-wrap:wrap;padding-block:18px}}.menu-toggle{{display:none}}.site-nav{{display:flex;position:static;flex-direction:row;flex-wrap:wrap;box-shadow:none;padding:0;border:0}}.site-nav a{{padding:8px 10px}}}}</style></noscript>
-</head><body>{header(filename)}<main id="main">{main}</main>{footer(show_contact=filename != 'index.html')}</body></html>
+</head><body>{header(filename)}<main id="main">{main}</main>{contact_strip() if filename != 'index.html' else ''}</body></html>
 '''
 
 
@@ -173,7 +167,7 @@ def home():
   </article>
   {local_guide()}
 </div></section>
-<section class="city-band" aria-labelledby="city-heading"><img class="city-image" src="assets/images/liverpool-waterfront.jpg" alt="The Liverpool skyline across the River Mersey" loading="lazy" width="4320" height="2430"><div class="city-copy"><span class="eyebrow">Liverpool · United Kingdom</span><h2 id="city-heading">See you in Liverpool.</h2><p>Join us at the {e(DATA['university'])} for an international meeting of researchers and practitioners in gas discharges and their applications.</p><a class="text-link" href="venue.html">Discover the venue</a></div></section>'''
+<section class="city-band" aria-labelledby="city-heading"><img class="city-image" src="assets/images/liverpool-waterfront.jpg" alt="The Liverpool skyline across the River Mersey" loading="lazy" width="4320" height="2430"><div class="city-copy"><span class="eyebrow">Liverpool · United Kingdom</span><h2 id="city-heading">See you in Liverpool.</h2><p>Join us at the {e(DATA['university'])} for an international meeting of researchers and practitioners in gas discharges and their applications.</p><a class="text-link" href="venue.html">Discover the venue</a><p class="city-photo-credit">Photograph by <a href="https://commons.wikimedia.org/wiki/File:Liverpool_skyline_from_the_Mersey_Ferry_-_2012-05-27.JPG" target="_blank" rel="noopener noreferrer">Rept0n1x / Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>.</p></div></section>'''
 
 
 def scientific_topics():
