@@ -165,9 +165,10 @@ def home():
 </div></section>
 <section class="section about-section" aria-labelledby="about-heading"><div class="wrap welcome-grid">
   <article class="welcome-copy"><h2 id="about-heading">About GD2027</h2>
-  <div class="body-copy"><p>GD2027 will bring together researchers and practitioners at the {e(DATA['university'])} from {e(DATA['dates'])}. The {e(DATA['department'])} will host the conference.</p>
-  <p>The series covers gas discharges across a range of pressures and temperatures, including thermal and non-thermal plasmas. Applications include pulsed power, lighting, switchgear, environmental technologies and medicine.</p>
-  <p><a href="scientific-topics.html">View the scientific topics</a>.</p></div>
+  <div class="body-copy"><p>We are pleased to invite you to participate in the 24th {e(DATA['title'])} ({e(DATA['short_name'])}), which will be held in {e(DATA['city'])}, {e(DATA['country'])}, from <strong>{e(DATA['dates'].replace('–', ' to '))}</strong>.</p>
+  <p>The conference will be hosted by the {e(DATA['department'])} at the {e(DATA['university'])}.</p>
+  <p>The conference will bring together researchers and practitioners working on gas discharges and their applications. Topics span low- to high-pressure plasmas and thermal to non-thermal plasmas, with applications including pulsed-power technology, light sources, switchgear, environmental technologies and medicine.</p>
+  <p><strong>Call for Abstracts is now open.</strong> <a href="submissions.html">Submit an abstract</a></p></div>
   {key_dates()}
   {executive_management_committee()}
   </article>
