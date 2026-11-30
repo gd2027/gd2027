@@ -155,7 +155,7 @@ def home():
   <img class="hero-image" src="figure/University-of-Liverpool-Image-Gallery-2.jpg.webp" alt="Red-brick University of Liverpool campus buildings overlooking a green courtyard" fetchpriority="high" width="2200" height="1366">
   <div class="wrap"><span class="eyebrow">{e(DATA['short_name'])}</span><h1 id="hero-heading">{e(CONFERENCE_NAME)}</h1>
   <div class="hero-meta"><span>{icon('calendar')}{e(DATA['dates'])}</span><span>{icon('pin')}{e(DATA['city'])}, {e(DATA['country'])}</span></div>
-  <div class="hero-actions">{form_link('abstract_submission_url', 'Abstract submission', 'button')}{form_link('registration_url', 'Register', 'button hero-register')}<a class="text-link" href="#key-dates">Key dates</a></div>
+  <div class="hero-actions"><a class="button" href="submissions.html">Abstract submission</a>{form_link('registration_url', 'Register', 'button hero-register')}<a class="text-link" href="#key-dates">Key dates</a></div>
   <div class="hero-keywords"><span class="eyebrow">Scientific keywords</span><ul aria-label="Scientific keywords">{topic_keywords()}</ul></div></div>
 </section>
 <section class="facts" aria-label="Conference at a glance"><div class="wrap">
@@ -169,7 +169,7 @@ def home():
   <div class="body-copy"><p>We are pleased to invite you to participate in the 24th {e(DATA['title'])} ({e(DATA['short_name'])}), which will be held in {e(DATA['city'])}, {e(DATA['country'])}, from <strong>{e(DATA['dates'].replace('–', ' to '))}</strong>.</p>
   <p>The conference will be hosted by the {e(DATA['department'])} at the {e(DATA['university'])}.</p>
   <p>The conference will bring together researchers and practitioners working on gas discharges and their applications. Topics span low- to high-pressure plasmas and thermal to non-thermal plasmas, with applications including pulsed-power technology, light sources, switchgear, environmental technologies and medicine.</p>
-  <p><strong>Call for Abstracts is now open.</strong> {form_link('abstract_submission_url', 'Abstract submission')}</p></div>
+  <p><strong>Call for Abstracts is now open.</strong> <a href="submissions.html">Abstract submission</a></p></div>
   {key_dates()}
   {executive_management_committee()}
   </article>
@@ -181,7 +181,7 @@ def home():
 def scientific_topics():
     heading = page_heading('Scientific topics', 'From fundamental science<br>to practical applications.', 'GD2027 explores gas discharges across pressure regimes, from thermal to non-thermal plasmas, and the technologies they make possible.')
     details = ''.join(f'<article class="topic-detail"><h2>{e(name)}</h2><p>{e(description)}</p></article>' for name, description in TOPICS)
-    return heading + f'''<section class="page-content"><div class="wrap"><div class="topic-details">{details}</div><p class="bottom-note">The <a href="{e(DATA['scientific_topics_url'])}">GD2026 scientific topics</a> also apply to GD2027.</p><a class="button" href="submissions.html">Abstract information</a></div></section>'''
+    return heading + f'''<section class="page-content"><div class="wrap"><div class="topic-details">{details}</div></div></section>'''
 
 
 def key_dates():
@@ -199,7 +199,7 @@ def key_dates():
             continue
         text = e(activity)
         if key == 'launch_month':
-            text = form_link('abstract_submission_url', activity) or text
+            text = f'<a href="submissions.html">{text}</a>'
         rows.append(f'<tr><th scope="row">{deadline(key)}</th><td>{text}</td></tr>')
     return f'''<section class="section home-dates" id="key-dates" aria-labelledby="dates-heading"><div class="wrap">
   <div class="section-heading"><h2 id="dates-heading">Key dates</h2><a class="text-link" href="documents/gd2027-conference.ics" download>Add conference to calendar</a></div>
@@ -254,8 +254,10 @@ def submissions():
         for label, key in submission_milestones()
     )
     notice = download_row('call_for_abstracts', 'Original conference notice', 'Archived Word announcement. See the key dates for the current schedule.')
-    return heading + f'''<section class="page-content"><div class="wrap content-grid"><div><h2>Submission templates</h2><p>Use the abstract template below to prepare your submission. Authors of accepted abstracts will be invited to submit a full paper.</p><div class="download-list">{template_downloads()}</div>
-  <div class="submission-notice"><h2>Call for abstracts</h2><p>Explore the <a href="scientific-topics.html">scientific topics</a> before submitting your abstract.</p><p>{form_link('abstract_submission_url', 'Submit an abstract', 'button')}</p>{notice}</div>
+    submit = form_link('abstract_submission_url', 'Submit an abstract', 'text-link')
+    return heading + f'''<section class="page-content"><div class="wrap content-grid"><div><h2>Submission templates</h2><p>Use the abstract template below to prepare your submission. Authors of accepted abstracts will be invited to submit a full paper.</p><div class="download-list">{template_downloads()}{notice}</div>
+  <div class="submission-notice"><h2>Call for abstracts</h2><p>Explore the <a href="scientific-topics.html">scientific topics</a> before submitting your abstract.</p><div class="download-list"><div class="download-row"><div class="download-icon">{icon("file", "file-icon")}<div><h3>Online submission form</h3><p>Microsoft Forms</p></div></div>{submit}</div></div>
+  <p>For enquiries, please contact <a href="mailto:{e(DATA['email'])}">{e(DATA['email'])}</a>.</p></div>
   </div><aside><div class="detail-panel"><h2>Deadlines and updates</h2>{milestones}<a class="button light" href="{KEY_DATES_URL}">All key dates</a></div><div class="info-note"><a href="mailto:{e(DATA['email'])}">Contact the organising team</a></div></aside>
 </div></section>'''
 
