@@ -31,7 +31,6 @@ def icon(name, cls=''):
     return f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{paths[name]}</svg>'
 
 
-LOGO = '<svg class="brand-symbol" viewBox="0 0 48 48" fill="none" aria-hidden="true"><ellipse cx="24" cy="24" rx="22" ry="8.5" transform="rotate(-45 24 24)" stroke="currentColor" stroke-width="1.3"/><ellipse cx="24" cy="24" rx="22" ry="8.5" transform="rotate(45 24 24)" stroke="currentColor" stroke-width="1.3"/><circle cx="24" cy="24" r="3" fill="currentColor"/></svg>'
 KEY_DATES_URL = 'index.html#key-dates'
 NAV = [('index.html', 'Home'), ('scientific-topics.html', 'Scientific topics'), ('submissions.html', 'Abstracts & downloads'), ('venue.html#travel', 'Travel & transport'), ('venue.html', 'Venue')]
 TOPIC_KEYWORDS = [
@@ -64,7 +63,7 @@ def header(active):
     return f'''<a class="skip-link" href="#main">Skip to main content</a>
 <div class="utility"><div class="wrap"><p>{e(DATA['university'])} <span class="place">&nbsp; / &nbsp; {e(DATA['country'])}</span></p><p>{e(DATA['dates'])}</p></div></div>
 <header class="site-header"><div class="wrap header-inner">
-  <a class="brand" href="index.html" aria-label="GD2027 home">{LOGO}<div><div class="brand-word">GD<span>2027</span></div><span class="brand-tag">GAS DISCHARGES & APPLICATIONS</span></div></a>
+  <a class="brand" href="index.html" aria-label="GD2027 home"><div><div class="brand-word">GD<span>2027</span></div><span class="brand-tag">GAS DISCHARGES & APPLICATIONS</span></div></a>
   <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu {icon('menu')}</button>
   <nav class="site-nav" id="site-nav" aria-label="Main navigation">{links}</nav>
 </div></header>'''
