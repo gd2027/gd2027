@@ -266,10 +266,9 @@ def venue():
   <h3 id="travel">Planning your visit</h3>
   <p><strong>Liverpool Lime Street</strong> is the closest mainline railway station to the University of Liverpool. Allow about 15 minutes to walk from the station to the Department of Electrical Engineering and Electronics via Brownlow Hill.</p>
   <ul>
-    <li><strong>From Liverpool John Lennon Airport.</strong> Take an airport bus to Liverpool South Parkway, then take a train to Liverpool Lime Street. <a href="https://www.liverpoolairport.com/prepare/getting-to-and-from/by-rail">Airport bus and rail connections</a></li>
+    <li><strong>From Liverpool John Lennon Airport.</strong> The 500 airport bus runs to Liverpool city centre. Direct trains to Liverpool Lime Street depart from Liverpool South Parkway, the nearest railway station to the airport, about 3 miles from the terminal. <a href="https://www.liverpoolairport.com/prepare/getting-to-and-from/by-rail">Airport bus and rail connections</a></li>
     <li><strong>From Manchester Airport or Manchester city centre.</strong> Take a train to Liverpool Lime Street from Manchester Airport station or Manchester Piccadilly.</li>
     <li><strong>From London.</strong> Take a direct train from London Euston to Liverpool Lime Street. If you are flying into London, travel to Euston first.</li>
-    <li><strong>From Liverpool South Parkway.</strong> Take a train that calls at Liverpool Lime Street.</li>
   </ul>
   <p>Check train times for your travel dates on <a href="https://www.nationalrail.co.uk/">National Rail</a>. Conference room and accommodation details will be added here once confirmed.</p>
   <a class="button light" href="{e(DATA['map_url'])}" target="_blank" rel="noopener noreferrer">View the university on Google Maps</a></div>
