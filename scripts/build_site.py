@@ -31,8 +31,6 @@ def icon(name, cls=''):
     return f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{paths[name]}</svg>'
 
 
-ARROW = '<span class="arrow" aria-hidden="true">↗</span>'
-FORWARD = '<span class="arrow" aria-hidden="true">→</span>'
 LOGO = '<svg class="brand-symbol" viewBox="0 0 48 48" fill="none" aria-hidden="true"><ellipse cx="24" cy="24" rx="22" ry="8.5" transform="rotate(-45 24 24)" stroke="currentColor" stroke-width="1.3"/><ellipse cx="24" cy="24" rx="22" ry="8.5" transform="rotate(45 24 24)" stroke="currentColor" stroke-width="1.3"/><circle cx="24" cy="24" r="3" fill="currentColor"/></svg>'
 KEY_DATES_URL = 'index.html#key-dates'
 NAV = [('index.html', 'Home'), ('scientific-topics.html', 'Scientific topics'), ('submissions.html', 'Abstracts & downloads'), ('venue.html#travel', 'Travel & transport'), ('venue.html', 'Venue')]
@@ -75,7 +73,7 @@ def header(active):
 def footer(show_contact):
     contact = ''
     if show_contact:
-        contact = f'''<section class="contact-strip" aria-labelledby="contact-heading"><div class="wrap"><div><h2 id="contact-heading">Let’s stay connected.</h2><p>For conference enquiries, please contact the organising team.</p></div><a href="mailto:{e(DATA['email'])}">{e(DATA['email'])} {ARROW}</a></div></section>
+        contact = f'''<section class="contact-strip" aria-labelledby="contact-heading"><div class="wrap"><div><h2 id="contact-heading">Let’s stay connected.</h2><p>For conference enquiries, please contact the organising team.</p></div><a href="mailto:{e(DATA['email'])}">{e(DATA['email'])}</a></div></section>
 '''
     return f'''{contact}<footer class="site-footer"><div class="wrap">
   <div class="footer-main"><div><div class="footer-title">GD2027</div><p>{e(CONFERENCE_NAME)}<br>{e(DATA['dates'])} · {e(DATA['city'])}, {e(DATA['country'])}</p></div><nav class="footer-links" aria-label="Footer navigation"><a href="submissions.html">Abstracts & downloads</a><a href="{KEY_DATES_URL}">Key dates</a><a href="venue.html">Venue</a></nav></div>
@@ -139,15 +137,15 @@ def form_link(key, label, cls=''):
     if parsed.scheme != 'https' or not parsed.netloc or 'designpage' in parsed.path.lower():
         raise ValueError(f'{key} must be an HTTPS participant link, not a form editing page.')
     class_attr = f' class="{e(cls)}"' if cls else ''
-    return f'<a{class_attr} href="{e(url)}" target="_blank" rel="noopener noreferrer">{e(label)} {ARROW}</a>'
+    return f'<a{class_attr} href="{e(url)}" target="_blank" rel="noopener noreferrer">{e(label)}</a>'
 
 
 def local_guide():
     links = ''.join(
-        f'<li><a href="{e(attraction["url"])}" target="_blank" rel="noopener noreferrer"><span><strong>{e(attraction["title"])}</strong><small>{e(attraction["description"])}</small></span>{ARROW}</a></li>'
+        f'<li><a href="{e(attraction["url"])}" target="_blank" rel="noopener noreferrer"><span><strong>{e(attraction["title"])}</strong><small>{e(attraction["description"])}</small></span></a></li>'
         for attraction in DATA['local_attractions']
     )
-    return f'''<aside class="abstract-note local-guide" aria-labelledby="local-guide-heading"><span class="eyebrow">Get to know your hosts</span><h3 id="local-guide-heading">Our department<br>& Liverpool.</h3><p>Meet our host department and discover places to explore during your visit to Liverpool.</p><a class="button" href="{e(DATA['department_about_url'])}" target="_blank" rel="noopener noreferrer">About our department {ARROW}</a><a class="text-link guide-research" href="{e(DATA['department_research_url'])}" target="_blank" rel="noopener noreferrer">Explore our research {ARROW}</a><div class="guide-city"><h4>Explore Liverpool</h4><ul class="guide-links" aria-label="Liverpool visitor attractions">{links}</ul></div></aside>'''
+    return f'''<aside class="abstract-note local-guide" aria-labelledby="local-guide-heading"><span class="eyebrow">Get to know your hosts</span><h3 id="local-guide-heading">Our department<br>& Liverpool.</h3><p>Meet our host department and discover places to explore during your visit to Liverpool.</p><a class="button" href="{e(DATA['department_about_url'])}" target="_blank" rel="noopener noreferrer">About our department</a><a class="text-link guide-research" href="{e(DATA['department_research_url'])}" target="_blank" rel="noopener noreferrer">Explore our research</a><div class="guide-city"><h4>Explore Liverpool</h4><ul class="guide-links" aria-label="Liverpool visitor attractions">{links}</ul></div></aside>'''
 
 
 def home():
@@ -175,7 +173,7 @@ def home():
   </article>
   {local_guide()}
 </div></section>
-<section class="city-band" aria-labelledby="city-heading"><img class="city-image" src="assets/images/liverpool-waterfront.jpg" alt="The Liverpool skyline across the River Mersey" loading="lazy" width="4320" height="2430"><div class="city-copy"><span class="eyebrow">Liverpool · United Kingdom</span><h2 id="city-heading">See you in Liverpool.</h2><p>Join us at the {e(DATA['university'])} for an international meeting of researchers and practitioners in gas discharges and their applications.</p><a class="text-link" href="venue.html">Discover the venue {FORWARD}</a></div></section>'''
+<section class="city-band" aria-labelledby="city-heading"><img class="city-image" src="assets/images/liverpool-waterfront.jpg" alt="The Liverpool skyline across the River Mersey" loading="lazy" width="4320" height="2430"><div class="city-copy"><span class="eyebrow">Liverpool · United Kingdom</span><h2 id="city-heading">See you in Liverpool.</h2><p>Join us at the {e(DATA['university'])} for an international meeting of researchers and practitioners in gas discharges and their applications.</p><a class="text-link" href="venue.html">Discover the venue</a></div></section>'''
 
 
 def scientific_topics():
@@ -265,7 +263,7 @@ def submissions():
 def venue():
     heading = page_heading('Venue', 'Liverpool.<br>A place to connect.', f"GD2027 will be hosted by the {e(DATA['department'])} at the {e(DATA['university'])}, {e(DATA['city'])}, {e(DATA['country'])}.")
     return heading + f'''<section class="page-content"><div class="wrap"><figure class="venue-photo"><img src="assets/images/liverpool-waterfront.jpg" alt="Liverpool waterfront, including the Royal Liver Building, viewed from the Mersey" width="4320" height="2430"><figcaption>Liverpool waterfront. Photograph by <a href="https://commons.wikimedia.org/wiki/File:Liverpool_skyline_from_the_Mersey_Ferry_-_2012-05-27.JPG" target="_blank" rel="noopener noreferrer">Rept0n1x / Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>.</figcaption></figure>
-  <div class="content-grid"><div class="venue-copy"><span class="eyebrow red">Our host</span><h2>{e(DATA['university'])}</h2><p>We look forward to welcoming researchers and practitioners to {e(DATA['city'])} for GD2027.</p><p>The conference will take place from {e(DATA['dates'])} and will be hosted by the {e(DATA['department'])}.</p><h3 id="travel">Planning your visit</h3><p>Detailed information about conference rooms, travel and accommodation will be published here as arrangements are confirmed.</p><a class="button light" href="{e(DATA['map_url'])}" target="_blank" rel="noopener noreferrer">View the university on Google Maps {ARROW}</a></div>
+  <div class="content-grid"><div class="venue-copy"><span class="eyebrow red">Our host</span><h2>{e(DATA['university'])}</h2><p>We look forward to welcoming researchers and practitioners to {e(DATA['city'])} for GD2027.</p><p>The conference will take place from {e(DATA['dates'])} and will be hosted by the {e(DATA['department'])}.</p><h3 id="travel">Planning your visit</h3><p>Detailed information about conference rooms, travel and accommodation will be published here as arrangements are confirmed.</p><a class="button light" href="{e(DATA['map_url'])}" target="_blank" rel="noopener noreferrer">View the university on Google Maps</a></div>
   <aside class="detail-panel"><span class="eyebrow red">At a glance</span><div class="detail-row"><span class="label">When</span>{e(DATA['dates'])}</div><div class="detail-row"><span class="label">Host institution</span>{e(DATA['university'])}</div><div class="detail-row"><span class="label">Host department</span>{e(DATA['department'])}</div><div class="detail-row"><span class="label">City</span>{e(DATA['city'])}, {e(DATA['country'])}</div><div class="detail-row"><span class="label">Enquiries</span><a href="mailto:{e(DATA['email'])}">{e(DATA['email'])}</a></div></aside></div>
 </div></section>'''
 
