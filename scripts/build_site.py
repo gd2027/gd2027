@@ -62,7 +62,7 @@ def header(active):
     for url, label in NAV:
         current = ' aria-current="page"' if url == active else ''
         links += f'<a href="{url}"{current}>{label}</a>'
-    links += registration_link('Registration', 'nav-registration')
+    links += form_link('registration_url', 'Registration', 'nav-registration')
     return f'''<a class="skip-link" href="#main">Skip to main content</a>
 <div class="utility"><div class="wrap"><p>{e(DATA['university'])} <span class="place">&nbsp; / &nbsp; {e(DATA['country'])}</span></p><p>{e(DATA['dates'])}</p></div></div>
 <header class="site-header"><div class="wrap header-inner">
@@ -131,14 +131,15 @@ def topic_keywords():
     return ''.join(f'<li>{e(name)}</li>' for name in TOPIC_KEYWORDS)
 
 
-def registration_link(label, cls):
-    url = DATA.get('registration_url')
+def form_link(key, label, cls=''):
+    url = DATA.get(key)
     if not url:
         return ''
     parsed = urlparse(url)
     if parsed.scheme != 'https' or not parsed.netloc or 'designpage' in parsed.path.lower():
-        raise ValueError('registration_url must be an HTTPS participant link, not a form editing page.')
-    return f'<a class="{e(cls)}" href="{e(url)}" target="_blank" rel="noopener noreferrer">{e(label)} {ARROW}</a>'
+        raise ValueError(f'{key} must be an HTTPS participant link, not a form editing page.')
+    class_attr = f' class="{e(cls)}"' if cls else ''
+    return f'<a{class_attr} href="{e(url)}" target="_blank" rel="noopener noreferrer">{e(label)} {ARROW}</a>'
 
 
 def local_guide():
@@ -154,7 +155,7 @@ def home():
   <img class="hero-image" src="figure/University-of-Liverpool-Image-Gallery-2.jpg.webp" alt="Red-brick University of Liverpool campus buildings overlooking a green courtyard" fetchpriority="high" width="2200" height="1366">
   <div class="wrap"><span class="eyebrow">{e(DATA['short_name'])}</span><h1 id="hero-heading">{e(CONFERENCE_NAME)}</h1>
   <div class="hero-meta"><span>{icon('calendar')}{e(DATA['dates'])}</span><span>{icon('pin')}{e(DATA['city'])}, {e(DATA['country'])}</span></div>
-  <div class="hero-actions"><a class="button" href="submissions.html">Abstract submission</a>{registration_link('Register', 'button hero-register')}<a class="text-link" href="#key-dates">Key dates</a></div>
+  <div class="hero-actions">{form_link('abstract_submission_url', 'Abstract submission', 'button')}{form_link('registration_url', 'Register', 'button hero-register')}<a class="text-link" href="#key-dates">Key dates</a></div>
   <div class="hero-keywords"><span class="eyebrow">Scientific keywords</span><ul aria-label="Scientific keywords">{topic_keywords()}</ul></div></div>
 </section>
 <section class="facts" aria-label="Conference at a glance"><div class="wrap">
@@ -168,7 +169,7 @@ def home():
   <div class="body-copy"><p>We are pleased to invite you to participate in the 24th {e(DATA['title'])} ({e(DATA['short_name'])}), which will be held in {e(DATA['city'])}, {e(DATA['country'])}, from <strong>{e(DATA['dates'].replace('–', ' to '))}</strong>.</p>
   <p>The conference will be hosted by the {e(DATA['department'])} at the {e(DATA['university'])}.</p>
   <p>The conference will bring together researchers and practitioners working on gas discharges and their applications. Topics span low- to high-pressure plasmas and thermal to non-thermal plasmas, with applications including pulsed-power technology, light sources, switchgear, environmental technologies and medicine.</p>
-  <p><strong>Call for Abstracts is now open.</strong> <a href="submissions.html">Abstract submission</a></p></div>
+  <p><strong>Call for Abstracts is now open.</strong> {form_link('abstract_submission_url', 'Abstract submission')}</p></div>
   {key_dates()}
   {executive_management_committee()}
   </article>
@@ -198,7 +199,7 @@ def key_dates():
             continue
         text = e(activity)
         if key == 'launch_month':
-            text = f'<a href="submissions.html">{text}</a>'
+            text = form_link('abstract_submission_url', activity) or text
         rows.append(f'<tr><th scope="row">{deadline(key)}</th><td>{text}</td></tr>')
     return f'''<section class="section home-dates" id="key-dates" aria-labelledby="dates-heading"><div class="wrap">
   <div class="section-heading"><h2 id="dates-heading">Key dates</h2><a class="text-link" href="documents/gd2027-conference.ics" download>Add conference to calendar</a></div>
@@ -254,7 +255,7 @@ def submissions():
     )
     notice = download_row('call_for_abstracts', 'Original conference notice', 'Archived Word announcement. See the key dates for the current schedule.')
     return heading + f'''<section class="page-content"><div class="wrap content-grid"><div><h2>Submission templates</h2><p>Use the abstract template below to prepare your submission. Authors of accepted abstracts will be invited to submit a full paper.</p><div class="download-list">{template_downloads()}</div>
-  <div class="submission-notice"><h2>Call for abstracts</h2><p>Explore the <a href="scientific-topics.html">scientific topics</a> and contact the organising team for submission instructions.</p>{notice}</div>
+  <div class="submission-notice"><h2>Call for abstracts</h2><p>Explore the <a href="scientific-topics.html">scientific topics</a> before submitting your abstract.</p><p>{form_link('abstract_submission_url', 'Submit an abstract', 'button')}</p>{notice}</div>
   </div><aside><div class="detail-panel"><h2>Deadlines and updates</h2>{milestones}<a class="button light" href="{KEY_DATES_URL}">All key dates</a></div><div class="info-note"><a href="mailto:{e(DATA['email'])}">Contact the organising team</a></div></aside>
 </div></section>'''
 
