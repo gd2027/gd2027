@@ -168,7 +168,7 @@ def home():
   <div class="body-copy"><p>We are pleased to invite you to participate in the 24th {e(DATA['title'])} ({e(DATA['short_name'])}), which will be held in {e(DATA['city'])}, {e(DATA['country'])}, from <strong>{e(DATA['dates'].replace('–', ' to '))}</strong>.</p>
   <p>The conference will be hosted by the {e(DATA['department'])} at the {e(DATA['university'])}.</p>
   <p>The conference will bring together researchers and practitioners working on gas discharges and their applications. Topics span low- to high-pressure plasmas and thermal to non-thermal plasmas, with applications including pulsed-power technology, light sources, switchgear, environmental technologies and medicine.</p>
-  <p><strong>Call for Abstracts is now open.</strong> <a href="submissions.html">Submit an abstract</a></p></div>
+  <p><strong>Call for Abstracts is now open.</strong> <a href="submissions.html">Abstract submission</a></p></div>
   {key_dates()}
   {executive_management_committee()}
   </article>
