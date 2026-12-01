@@ -125,12 +125,13 @@ python3 -m abstract_tracking.cloudflare_admin init-key "$gd2027_private_dir/acce
 
 上线前用测试编号和查询码验证部署返回的 HTTPS 地址，确认目标地区的作者可以打开。将验证通过的网址填到 `content/conference.json` 的 `abstract_status_url`，运行 `python3 scripts/build_site.py` 并发布，**Check your submission status** 链接就会打开查询服务。网址留空时，该链接会打开官网的查询说明页。[Cloudflare 部署文档](https://developers.cloudflare.com/workers/configuration/secrets/#upload-secrets-alongside-code)
 
-以下命令分别导入编号、生成作者的私人查询码及更新状态。重复导入 CSV 会保留已记录的状态。把生成的查询码和查询网址发送给对应的通讯作者，作者输入 Jisc 编号和查询码即可查看。
+在 Jisc 下载带 `Response ID` 的 CSV 后，可以在 Excel 加一列 `Status`。在需要更新的稿件旁填 `Received`、`Under review`、`Accepted` 或 `Not accepted`，再保存为 **CSV UTF-8**。CSV 可以留在下载文件夹。
+
+运行一次 `import-csv` 就会导入新编号，并应用表中填写的状态。状态留空或 CSV 没有 `Status` 列时，已有稿件保留当前状态，新稿显示 **Received**。已填写的状态以导入文件为准，重复导入相同状态不会新增历史。新作者的私人查询码仍按稿件生成并发送。
 
 ```bash
-python3 -m abstract_tracking.cloudflare_admin --remote import-csv /path/to/jisc-export.csv
+python3 -m abstract_tracking.cloudflare_admin --remote import-csv "$HOME/Downloads/gd2027-status.csv"
 python3 -m abstract_tracking.cloudflare_admin --remote access-code RESPONSE_ID --key-file "$gd2027_private_dir/access.key"
-python3 -m abstract_tracking.cloudflare_admin --remote set-status RESPONSE_ID under-review
 ```
 
 ### Python WSGI 托管

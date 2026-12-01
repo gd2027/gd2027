@@ -11,7 +11,7 @@ import shutil
 import subprocess
 from tempfile import NamedTemporaryFile
 
-from .store import STATUS_LABELS, _access_code, _response_id, read_response_ids
+from .store import STATUS_LABELS, _access_code, _response_id, read_submission_updates
 
 
 _ROOT = Path(__file__).resolve().parents[1]
@@ -94,19 +94,30 @@ def _query(args, sql):
 
 
 def _import_ids(args):
-    ids = list(dict.fromkeys(read_response_ids(args.file, args.id_column)))
-    if ids:
+    submissions = list(read_submission_updates(args.file, args.id_column).items())
+    if submissions:
         with NamedTemporaryFile(suffix='.sql', mode='w', encoding='utf-8') as statements:
-            for start in range(0, len(ids), _IMPORT_BATCH_SIZE):
-                batch = ids[start : start + _IMPORT_BATCH_SIZE]
-                values = ', '.join(f'({_sql_text(response_id)})' for response_id in batch)
+            for start in range(0, len(submissions), _IMPORT_BATCH_SIZE):
+                batch = submissions[start : start + _IMPORT_BATCH_SIZE]
+                ids = ', '.join(f'({_sql_text(response_id)})' for response_id, _ in batch)
                 statements.write(
-                    f'INSERT INTO submissions (response_id) VALUES {values} '
+                    f'INSERT INTO submissions (response_id) VALUES {ids} '
                     'ON CONFLICT(response_id) DO NOTHING;\n'
                 )
+                statuses = ', '.join(
+                    f'({_sql_text(response_id)}, {_sql_text(status)})'
+                    for response_id, status in batch if status is not None
+                )
+                if statuses:
+                    statements.write(
+                        f'INSERT INTO submissions (response_id, status) VALUES {statuses} '
+                        'ON CONFLICT(response_id) DO UPDATE SET status = excluded.status '
+                        'WHERE submissions.status <> excluded.status;\n'
+                    )
             statements.flush()
             _d1(args, '--file', statements.name, '--yes')
-    print(f'Processed {len(ids)} response ID(s). Existing records kept their status.')
+    count = sum(status is not None for _, status in submissions)
+    print(f'Processed {len(submissions)} response ID(s). Status supplied for {count}.')
 
 
 def main():
@@ -116,7 +127,7 @@ def main():
     commands = parser.add_subparsers(dest='command', required=True)
     init_key = commands.add_parser('init-key', help='Create a new private access key outside the checkout.')
     init_key.add_argument('path', type=Path)
-    import_csv = commands.add_parser('import-csv', help='Register the response IDs from a Jisc CSV export.')
+    import_csv = commands.add_parser('import-csv', help='Import response IDs and optional statuses from a Jisc CSV export.')
     import_csv.add_argument('file', type=Path)
     import_csv.add_argument('--id-column', help='Name of the CSV ID column if it differs from Response ID.')
     set_status = commands.add_parser('set-status', help='Update the status of one submission.')

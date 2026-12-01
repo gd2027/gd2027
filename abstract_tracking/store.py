@@ -18,6 +18,7 @@ STATUS_LABELS = {
     'accepted': 'Accepted',
     'not-accepted': 'Not accepted',
 }
+_CSV_STATUS_ALIASES = {'recived': 'received', 'accept': 'accepted', 'rejected': 'not-accepted'}
 
 _REPOSITORY = Path(__file__).resolve().parents[1]
 _KEY_BYTES = 32
@@ -36,9 +37,9 @@ def _column_name(value: str) -> str:
     return ''.join(value.split()).casefold()
 
 
-def read_response_ids(path: Path, id_column: Optional[str] = None) -> list[str]:
+def read_submission_updates(path: Path, id_column: Optional[str] = None) -> dict[str, Optional[str]]:
     column_name = id_column or 'Response ID'
-    ids = []
+    updates: dict[str, Optional[str]] = {}
     try:
         with Path(path).open(encoding='utf-8-sig', newline='') as export:
             rows = csv.reader(export, strict=True)
@@ -46,19 +47,36 @@ def read_response_ids(path: Path, id_column: Optional[str] = None) -> list[str]:
             matches = [index for index, name in enumerate(header) if _column_name(name) == _column_name(column_name)]
             if len(matches) != 1:
                 raise ValueError('Choose a single response ID column in the CSV export.')
-            index = matches[0]
+            id_index = matches[0]
+            status_columns = [
+                index for index, name in enumerate(header)
+                if index != id_index and _column_name(name) == 'status'
+            ]
+            if len(status_columns) > 1:
+                raise ValueError('Include only one Status column in the CSV export.')
+            status_index = status_columns[0] if status_columns else None
 
             for row in rows:
                 if not any(value.strip() for value in row):
                     continue
                 try:
-                    ids.append(_response_id(row[index]))
+                    response_id = _response_id(row[id_index])
                 except (IndexError, ValueError):
                     raise ValueError(f'Invalid or missing response ID on CSV line {rows.line_num}.') from None
+                field = row[status_index] if status_index is not None and status_index < len(row) else ''
+                status = '-'.join(field.casefold().replace('-', ' ').split())
+                status = _CSV_STATUS_ALIASES.get(status, status)
+                if field.strip() and status not in STATUS_LABELS:
+                    choices = ', '.join(STATUS_LABELS.values())
+                    raise ValueError(f'Invalid Status on CSV line {rows.line_num}. Use {choices}, or leave it blank.')
+                previous = updates.get(response_id)
+                if previous and status and previous != status:
+                    raise ValueError(f'Conflicting statuses for the same response ID on CSV line {rows.line_num}.')
+                updates[response_id] = status or previous
     except (csv.Error, UnicodeError):
         raise ValueError('Provide a valid UTF-8 CSV export.') from None
 
-    return ids
+    return updates
 
 
 def _access_code(secret: bytes, response_id: str) -> str:
@@ -186,12 +204,18 @@ class StatusStore:
             ''')
 
     def import_csv(self, path: Path, id_column: Optional[str] = None) -> int:
-        ids = read_response_ids(path, id_column)
+        updates = read_submission_updates(path, id_column)
         with self._connection() as (connection, _):
             cursor = connection.executemany('''
                 INSERT INTO submissions (response_id) VALUES (?)
                 ON CONFLICT (response_id) DO NOTHING
-            ''', [(response_id,) for response_id in ids])
+            ''', ((response_id,) for response_id in updates))
+            connection.executemany('''
+                UPDATE submissions SET status = ? WHERE response_id = ? AND status <> ?
+            ''', (
+                (status, response_id, status)
+                for response_id, status in updates.items() if status is not None
+            ))
             return cursor.rowcount
 
     def set_status(self, response_id: str, status: str) -> None:

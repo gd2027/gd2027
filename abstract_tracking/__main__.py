@@ -14,7 +14,7 @@ def main():
     parser.add_argument('--data-dir', required=True, type=Path, help='Private directory outside the website checkout.')
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('init', help='Create the private database and access-code key.')
-    import_csv = commands.add_parser('import-csv', help='Register new response IDs from a Jisc export.')
+    import_csv = commands.add_parser('import-csv', help='Register response IDs and apply any Status values from a Jisc CSV.')
     import_csv.add_argument('file', type=Path)
     import_csv.add_argument('--id-column', help='Name of the CSV response ID column if it differs from Response ID.')
     set_status = commands.add_parser('set-status', help='Update one submission.')
