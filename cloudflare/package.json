@@ -1,0 +1,7 @@
+{
+  "name": "gd2027-abstract-tracker",
+  "private": true,
+  "devDependencies": {
+    "wrangler": "4.92.0"
+  }
+}

@@ -49,13 +49,13 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 以上日期只是说明填写方式，并非实际截止日期。
 
-4. 运行以下命令，重新生成五个页面和日历文件：
+4. 运行以下命令，重新生成网站页面和日历文件：
 
 ```bash
 python3 scripts/build_site.py
 ```
 
-5. 提交配置、文档和重新生成的网页。标题、介绍、版块内容在 `scripts/build_site.py` 中修改；样式在 `assets/css/style.css` 中修改。生成脚本会覆盖根目录的五个 HTML 文件。
+5. 提交配置、文档和重新生成的网页。标题、介绍、版块内容在 `scripts/build_site.py` 中修改；样式在 `assets/css/style.css` 中修改。生成脚本会覆盖根目录中由它管理的 HTML 文件。
 
 ## 发布到 GitHub Pages
 
@@ -99,7 +99,43 @@ python3 -m abstract_tracking --data-dir "$gd2027_demo_dir" serve
 
 作者查询后会看到当前进度和 **Show status history**。每次状态真正改变才会写入一条历史。升级已有试点时，先用原来的 `--data-dir` 再运行一次 `init`，补上历史表。已有稿件的当前状态会显示为一条无日期的历史记录。
 
-正式上线时，使用有 HTTPS 的学校托管或获批准的服务。将 `GD2027_TRACKING_DIR` 指向仓库之外的持久化私有目录，通过 WSGI 部署 `abstract_tracking.web:create_app`。组委会通过有权访问该私有目录的服务器账号运行管理命令，同时备份数据库和密钥。确认作者查询流程后，将 HTTPS 网址填入 `content/conference.json` 的 `abstract_status_url` 并重新生成网站，投稿页就会显示 **Check submission status**。
+### Cloudflare 托管
+
+GitHub Pages 托管官网，Cloudflare Worker 提供作者查询和进度页。D1 保存投稿编号、状态及状态变更时间。作者邮箱和 PDF 保存在 Jisc。组委会通过 Wrangler 管理 D1。Cloudflare 免费版包含 Worker 和 D1 的用量额度。[Workers 限额](https://developers.cloudflare.com/workers/platform/limits/) · [D1 定价](https://developers.cloudflare.com/d1/platform/pricing/)
+
+首次部署从仓库根目录开始。安装 Node.js 22 或以上版本和 Python 3.9 或以上版本，用组委会的 Cloudflare 账号登录并创建数据库。
+
+```bash
+npm ci --prefix cloudflare
+(cd cloudflare && npx wrangler login)
+(cd cloudflare && npx wrangler d1 create gd2027-abstract-status)
+```
+
+将 Cloudflare 返回的数据库 ID 填到 `cloudflare/wrangler.jsonc` 的 `database_id`，再初始化远端表。查询密钥存到仓库外的私有目录。保留同一密钥用于日后生成和补发查询码。
+
+```bash
+gd2027_private_dir="$HOME/.gd2027-tracking"
+mkdir -m 700 -p "$gd2027_private_dir"
+python3 -m abstract_tracking.cloudflare_admin init-key "$gd2027_private_dir/access.key"
+(umask 077
+ printf 'TRACKING_ACCESS_KEY=%s\n' "$(cat "$gd2027_private_dir/access.key")" > "$gd2027_private_dir/secrets.env")
+(cd cloudflare && npx wrangler d1 migrations apply DB --remote)
+(cd cloudflare && npx wrangler deploy --secrets-file "$gd2027_private_dir/secrets.env")
+```
+
+上线前用测试编号和查询码验证部署返回的 HTTPS 地址，确认目标地区的作者可以打开。将验证通过的网址填到 `content/conference.json` 的 `abstract_status_url`，运行 `python3 scripts/build_site.py` 并发布，**Check your submission status** 链接就会打开查询服务。网址留空时，该链接会打开官网的查询说明页。[Cloudflare 部署文档](https://developers.cloudflare.com/workers/configuration/secrets/#upload-secrets-alongside-code)
+
+以下命令分别导入编号、生成作者的私人查询码及更新状态。重复导入 CSV 会保留已记录的状态。把生成的查询码和查询网址发送给对应的通讯作者，作者输入 Jisc 编号和查询码即可查看。
+
+```bash
+python3 -m abstract_tracking.cloudflare_admin --remote import-csv /path/to/jisc-export.csv
+python3 -m abstract_tracking.cloudflare_admin --remote access-code RESPONSE_ID --key-file "$gd2027_private_dir/access.key"
+python3 -m abstract_tracking.cloudflare_admin --remote set-status RESPONSE_ID under-review
+```
+
+### Python WSGI 托管
+
+正式上线时，使用有 HTTPS 的学校托管或获批准的服务。将 `GD2027_TRACKING_DIR` 指向仓库之外的持久化私有目录，通过 WSGI 部署 `abstract_tracking.web:create_app`。组委会通过有权访问该私有目录的服务器账号运行管理命令，同时备份数据库和密钥。确认作者查询流程后，将 HTTPS 网址填入 `content/conference.json` 的 `abstract_status_url` 并重新生成网站，投稿页的 **Check your submission status** 链接就会打开查询服务。
 
 选择托管服务时，要有持久磁盘和仅供组委会使用的管理终端。例如可在获批准的 Render Python 服务上将磁盘挂载到 `/var/data`，设置 `GD2027_TRACKING_DIR=/var/data/gd2027`，启动 `gunicorn 'abstract_tracking.web:create_app()'`，再从托管终端执行 `init`、`import-csv` 和 `set-status`。服务器重启后同一磁盘上的状态和历史仍可查询。[Render 持久磁盘](https://render.com/docs/disks) · [Render 终端](https://render.com/docs/ssh)
 

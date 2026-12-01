@@ -1,0 +1,157 @@
+"""Organiser commands for the Cloudflare-hosted abstract tracker."""
+
+import argparse
+import base64
+import binascii
+import json
+import os
+from pathlib import Path
+import secrets
+import shutil
+import subprocess
+from tempfile import NamedTemporaryFile
+
+from .store import STATUS_LABELS, _access_code, _response_id, read_response_ids
+
+
+_ROOT = Path(__file__).resolve().parents[1]
+_PROJECT = _ROOT / 'cloudflare'
+_KEY_BYTES = 32
+_IMPORT_BATCH_SIZE = 80
+
+
+def _encode_key(key):
+    return base64.urlsafe_b64encode(key).rstrip(b'=')
+
+
+def _private_key_path(path):
+    path = path.expanduser()
+    if path.is_symlink() or path.resolve().is_relative_to(_ROOT):
+        raise ValueError('Use a private key file outside the website checkout.')
+    return path
+
+
+def _create_key(path):
+    path = _private_key_path(path)
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with NamedTemporaryFile(dir=path.parent) as pending:
+        pending.write(_encode_key(secrets.token_bytes(_KEY_BYTES)) + b'\n')
+        pending.flush()
+        os.fsync(pending.fileno())
+        try:
+            os.link(pending.name, path)
+        except FileExistsError:
+            raise ValueError('The key file already exists. Use the original key.') from None
+
+
+def _read_key(path):
+    path = _private_key_path(path)
+    if not path.is_file() or path.stat().st_mode & 0o077:
+        raise ValueError('Use a private key file with permissions 0600.')
+    encoded = path.read_bytes().strip()
+    try:
+        key = base64.b64decode(encoded + b'=', altchars=b'-_', validate=True)
+    except binascii.Error:
+        raise ValueError('The tracker access key is invalid.') from None
+    if len(key) != _KEY_BYTES or _encode_key(key) != encoded:
+        raise ValueError('The tracker access key is invalid.')
+    return key
+
+
+def _d1(args, *operation):
+    wrangler = _PROJECT / 'node_modules/.bin/wrangler'
+    if not wrangler.is_file():
+        wrangler = shutil.which('wrangler')
+        if not wrangler:
+            raise ValueError('Install Wrangler with npm ci in the cloudflare directory.')
+    target = ['--remote'] if args.remote else ['--local']
+    if args.persist_to:
+        target.extend(['--persist-to', str(args.persist_to.expanduser().resolve())])
+    result = subprocess.run(
+        [str(wrangler), 'd1', 'execute', 'DB', *target, *operation, '--config', 'wrangler.jsonc', '--json'],
+        cwd=_PROJECT, capture_output=True, text=True,
+    )
+    if result.returncode:
+        detail = result.stderr.strip() or result.stdout.strip() or 'Check the Wrangler configuration.'
+        raise ValueError(f'Wrangler could not complete the database operation. {detail}')
+    return result.stdout
+
+
+def _sql_text(value):
+    # Encode the literal so quote and separator characters cannot change the SQL.
+    return f"CAST(X'{value.encode('utf-8').hex()}' AS TEXT)"
+
+
+def _query(args, sql):
+    output = _d1(args, '--command', sql)
+    try:
+        [result] = json.loads(output)
+        if result['success'] is True and isinstance(result['results'], list):
+            return result['results']
+    except (KeyError, TypeError, ValueError):
+        pass
+    raise ValueError('Wrangler returned an unexpected database response.')
+
+
+def _import_ids(args):
+    ids = list(dict.fromkeys(read_response_ids(args.file, args.id_column)))
+    if ids:
+        with NamedTemporaryFile(suffix='.sql', mode='w', encoding='utf-8') as statements:
+            for start in range(0, len(ids), _IMPORT_BATCH_SIZE):
+                batch = ids[start : start + _IMPORT_BATCH_SIZE]
+                values = ', '.join(f'({_sql_text(response_id)})' for response_id in batch)
+                statements.write(
+                    f'INSERT INTO submissions (response_id) VALUES {values} '
+                    'ON CONFLICT(response_id) DO NOTHING;\n'
+                )
+            statements.flush()
+            _d1(args, '--file', statements.name, '--yes')
+    print(f'Processed {len(ids)} response ID(s). Existing records kept their status.')
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Manage the Cloudflare GD2027 abstract tracker.')
+    parser.add_argument('--remote', action='store_true', help='Use the live D1 database instead of local D1.')
+    parser.add_argument('--persist-to', type=Path, help='Use the same local data directory as wrangler dev.')
+    commands = parser.add_subparsers(dest='command', required=True)
+    init_key = commands.add_parser('init-key', help='Create a new private access key outside the checkout.')
+    init_key.add_argument('path', type=Path)
+    import_csv = commands.add_parser('import-csv', help='Register the response IDs from a Jisc CSV export.')
+    import_csv.add_argument('file', type=Path)
+    import_csv.add_argument('--id-column', help='Name of the CSV ID column if it differs from Response ID.')
+    set_status = commands.add_parser('set-status', help='Update the status of one submission.')
+    set_status.add_argument('response_id')
+    set_status.add_argument('status', choices=STATUS_LABELS)
+    access_code = commands.add_parser('access-code', help='Show the private code for an imported response ID.')
+    access_code.add_argument('response_id')
+    access_code.add_argument('--key-file', type=Path, required=True, help='File matching the Worker secret.')
+    args = parser.parse_args()
+
+    if args.remote and args.persist_to:
+        parser.error('--persist-to applies only to the local database.')
+    try:
+        if args.command == 'init-key':
+            _create_key(args.path)
+            print('Private tracker key created.')
+        elif args.command == 'import-csv':
+            _import_ids(args)
+        else:
+            response_id = _response_id(args.response_id)
+            reference = _sql_text(response_id)
+            if args.command == 'set-status':
+                status = _sql_text(args.status)
+                records = _query(args, f'UPDATE submissions SET status = {status} WHERE response_id = {reference} RETURNING response_id')
+                if not records:
+                    raise ValueError('Import this response ID before updating its status.')
+                print(f'Status updated to {STATUS_LABELS[args.status]}.')
+            else:
+                key = _read_key(args.key_file)
+                if not _query(args, f'SELECT 1 FROM submissions WHERE response_id = {reference}'):
+                    raise ValueError('Import this response ID before issuing an access code.')
+                print(_access_code(key, response_id))
+    except (OSError, ValueError) as error:
+        parser.exit(1, f'{error}\n')
+
+
+if __name__ == '__main__':
+    main()

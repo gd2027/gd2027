@@ -36,6 +36,31 @@ def _column_name(value: str) -> str:
     return ''.join(value.split()).casefold()
 
 
+def read_response_ids(path: Path, id_column: Optional[str] = None) -> list[str]:
+    column_name = id_column or 'Response ID'
+    ids = []
+    try:
+        with Path(path).open(encoding='utf-8-sig', newline='') as export:
+            rows = csv.reader(export, strict=True)
+            header = next(rows, [])
+            matches = [index for index, name in enumerate(header) if _column_name(name) == _column_name(column_name)]
+            if len(matches) != 1:
+                raise ValueError('Choose a single response ID column in the CSV export.')
+            index = matches[0]
+
+            for row in rows:
+                if not any(value.strip() for value in row):
+                    continue
+                try:
+                    ids.append(_response_id(row[index]))
+                except (IndexError, ValueError):
+                    raise ValueError(f'Invalid or missing response ID on CSV line {rows.line_num}.') from None
+    except (csv.Error, UnicodeError):
+        raise ValueError('Provide a valid UTF-8 CSV export.') from None
+
+    return ids
+
+
 def _access_code(secret: bytes, response_id: str) -> str:
     digest = hmac.digest(secret, response_id.encode('utf-8'), 'sha256')
     return base64.urlsafe_b64encode(digest).decode('ascii').rstrip('=')
@@ -161,32 +186,12 @@ class StatusStore:
             ''')
 
     def import_csv(self, path: Path, id_column: Optional[str] = None) -> int:
-        column_name = id_column or 'Response ID'
-        ids = []
-        try:
-            with Path(path).open(encoding='utf-8-sig', newline='') as export:
-                rows = csv.reader(export, strict=True)
-                header = next(rows, [])
-                matches = [index for index, name in enumerate(header) if _column_name(name) == _column_name(column_name)]
-                if len(matches) != 1:
-                    raise ValueError('Choose a single response ID column in the CSV export.')
-                index = matches[0]
-
-                for row in rows:
-                    if not any(value.strip() for value in row):
-                        continue
-                    try:
-                        ids.append((_response_id(row[index]),))
-                    except (IndexError, ValueError):
-                        raise ValueError(f'Invalid or missing response ID on CSV line {rows.line_num}.') from None
-        except (csv.Error, UnicodeError):
-            raise ValueError('Provide a valid UTF-8 CSV export.') from None
-
+        ids = read_response_ids(path, id_column)
         with self._connection() as (connection, _):
             cursor = connection.executemany('''
                 INSERT INTO submissions (response_id) VALUES (?)
                 ON CONFLICT (response_id) DO NOTHING
-            ''', ids)
+            ''', [(response_id,) for response_id in ids])
             return cursor.rowcount
 
     def set_status(self, response_id: str, status: str) -> None:

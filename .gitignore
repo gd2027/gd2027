@@ -1,0 +1,6 @@
+.DS_Store
+__pycache__/
+cloudflare/.dev.vars*
+cloudflare/.env*
+cloudflare/.wrangler/
+cloudflare/node_modules/

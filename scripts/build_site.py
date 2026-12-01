@@ -221,8 +221,9 @@ def submissions():
         template = f'<a href="{e(template_url)}"{download}>download the abstract template</a>'
         prepare = f'Please {template} and complete it.'
     submit = form_link('abstract_submission_url', 'Submit via Jisc', 'button') or '<p>The submission link will be available here.</p>'
-    status_link = form_link('abstract_status_url', 'Check submission status', 'text-link')
-    status_paragraph = f'\n    <p>{status_link}</p>' if status_link else ''
+    status_link = form_link('abstract_status_url', 'Check your submission status')
+    if not status_link:
+        status_link = '<a href="submission-status.html">Check your submission status</a>'
     return heading + f'''<section class="page-content"><div class="wrap content-grid submission-content">
   <div>
     <h2>How to submit</h2>
@@ -233,10 +234,23 @@ def submissions():
       <h3>Step 2. Submit your abstract</h3>
       <p>In the Jisc form, select the scientific topic that best fits your abstract, then upload your PDF.</p>
       {submit}
+      <p>{status_link}</p>
     </div>
-    <p>Authors of accepted abstracts will be invited to submit a full paper.</p>{status_paragraph}
+    <p>Authors of accepted abstracts will be invited to submit a full paper.</p>
     <p>For enquiries, please contact <a href="mailto:{e(DATA['email'])}">{e(DATA['email'])}</a>.</p>
   </div>
+</div></section>'''
+
+
+def submission_status():
+    tracker = form_link('abstract_status_url', 'Open status tracker', 'button')
+    intro = 'Have your Jisc Response ID and private access code ready.' if tracker else (
+        'The online tracker is being prepared. If you contact the organising team about your submission, '
+        'please include your Jisc Response ID.'
+    )
+    heading = page_heading('Abstracts & downloads', 'Check your submission status', intro)
+    return heading + f'''<section class="page-content"><div class="wrap">
+  {tracker or '<a href="submissions.html" class="text-link">Back to abstract submission</a>'}
 </div></section>'''
 
 
@@ -289,6 +303,7 @@ def main():
         ('index.html', CONFERENCE_NAME, f"{CONFERENCE_NAME} (GD2027), {DATA['dates']}, {DATA['university']}, {DATA['country']}.", home()),
         ('scientific-topics.html', 'Scientific topics', 'Explore the scientific scope of GD2027: gas discharges, thermal and non-thermal plasmas, pulsed power, light sources, switchgear, environmental and medical applications.', scientific_topics()),
         ('submissions.html', 'Abstracts & downloads', 'Submit an abstract for GD2027, download abstract and full paper templates, and check submission deadlines.', submissions()),
+        ('submission-status.html', 'Check your submission status', 'Check the status of your GD2027 abstract submission.', submission_status()),
         ('venue.html', 'Venue', 'GD2027 at the University of Liverpool, hosted by the Department of Electrical Engineering and Electronics, 12–17 September 2027.', venue()),
     ]
     pages = {
