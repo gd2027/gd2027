@@ -206,7 +206,8 @@ def submissions():
     heading = page_heading(
         'Abstracts & downloads',
         'Abstract submission',
-        'We welcome abstracts on all topics related to gas discharges and their applications.',
+        'We welcome abstracts on all topics related to gas discharges and their applications. '
+        'Please review the <a href="scientific-topics.html">scientific topics</a> before submitting your abstract.',
     )
     template_path = DATA.get('abstract_template')
     if template_path:
@@ -224,16 +225,13 @@ def submissions():
     status_paragraph = f'\n    <p>{status_link}</p>' if status_link else ''
     return heading + f'''<section class="page-content"><div class="wrap content-grid submission-content">
   <div>
-    <h2>Topics</h2>
-    <ul class="submission-topics">
-{topic_list_items()}
-    </ul>
     <h2>How to submit</h2>
     <p>Please follow these two steps to submit your abstract.</p>
     <div class="submission-steps">
       <h3>Step 1. Prepare your abstract</h3>
       <p>{prepare} Save it as a single PDF named <strong>FirstName_LastName_GD2027Abstract.pdf</strong>, using the corresponding author’s name.</p>
       <h3>Step 2. Submit your abstract</h3>
+      <p>In the Jisc form, select the scientific topic that best fits your abstract, then upload your PDF.</p>
       {submit}
     </div>
     <p>Authors of accepted abstracts will be invited to submit a full paper.</p>{status_paragraph}

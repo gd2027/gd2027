@@ -178,8 +178,6 @@ p { margin-bottom: 1.25rem; }
 .date-table td { color: var(--muted); }
 .date-table td a { color: var(--ink); }
 .submission-content { grid-template-columns: minmax(0, 45rem); }
-.submission-topics { columns: 18rem 2; column-gap: 2rem; margin: 0 0 32px; padding-inline-start: 1.25em; }
-.submission-topics li { break-inside: avoid; margin-bottom: 6px; }
 .submission-steps { margin-bottom: 24px; }
 .submission-steps h3 { font-size: 21px; margin-bottom: 10px; }
 .submission-steps strong { overflow-wrap: anywhere; }
