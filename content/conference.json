@@ -55,9 +55,8 @@
   "abstract_status_url": null,
   "registration_url": "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=MVElUymxEECG4UdL_X6AdhDhi7ACoJ5Oofj2np8QZvdUMVYyVTMyQVpHWkdJTzVQTVNTMlZUOTRWUC4u",
   "call_for_abstracts": "documents/gd2027-call-for-abstracts.docx",
-  "abstract_template": null,
+  "abstract_template": "documents/templates/gd2027_abstract_template.doc",
   "full_paper_template": null,
-  "abstract_template_url": "https://www.gd2026.org.uk/uploads/9/5/0/7/95077800/gd2026_abstract_template.doc",
   "full_paper_template_url": "https://www.gd2026.org.uk/uploads/9/5/0/7/95077800/paper_template_gd2026_word.doc",
   "scientific_topics_url": "https://www.gd2026.org.uk/scientific-topics.html",
   "conference_history_url": "https://www.inp-greifswald.de/en/news/events/events-detail/23rd-international-conference-on-gas-discharges-and-their-applications"
