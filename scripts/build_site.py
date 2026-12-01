@@ -37,19 +37,19 @@ TOPIC_KEYWORDS = [
     'Switchgear', 'Environmental technologies', 'Medical applications',
 ]
 TOPICS = [
-    ('Arc discharges', 'Arc formation, behaviour and applications, including in switchgear.'),
-    ('Corona, barrier and surface discharges', 'Discharges in non-uniform fields, across dielectric barriers and along surfaces.'),
-    ('Glow discharges and breakdown', 'The onset of electrical breakdown and the conditions that sustain glow discharges.'),
-    ('High-pressure plasmas', 'The physics and applications of plasmas at elevated pressures.'),
-    ('Low-pressure plasmas', 'Low-pressure discharge processes and their applications.'),
-    ('Environmental and medical applications', 'Use of discharges and plasmas in environmental technologies and medicine.'),
-    ('Pulsed power', 'Pulsed-power technology and its applications in gas-discharge systems.'),
-    ('Light sources', 'Light generation using gas discharges and plasmas.'),
+    ('Arcs', 'Arc formation, behaviour and applications, including in switchgear.'),
+    ('Corona, Barrier and Surface Discharges', 'Discharges in non-uniform fields, across dielectric barriers and along surfaces.'),
+    ('Glows and Breakdown', 'The onset of electrical breakdown and the conditions that sustain glow discharges.'),
+    ('High-Pressure Plasmas and Applications', 'The physics and applications of plasmas at elevated pressures.'),
+    ('Low-Pressure Plasmas and Applications', 'Low-pressure discharge processes and their applications.'),
+    ('Environmental and Medical Applications', 'Use of discharges and plasmas in environmental technologies and medicine.'),
+    ('Pulsed-Power Applications', 'Pulsed-power technology and its applications in gas-discharge systems.'),
+    ('Light Sources', 'Light generation using gas discharges and plasmas.'),
     ('Lightning', 'Natural atmospheric electrical discharges.'),
-    ('Testing and diagnostics', 'Techniques for testing and characterising gas discharges and plasmas.'),
-    ('Fundamental processes and cross-sections', 'Collisions and other elementary processes that govern gas discharges.'),
-    ('Emerging applications', 'New and developing uses of gas discharges.'),
-    ('Measurement techniques', 'Methods for measuring discharge and plasma properties.'),
+    ('Test Techniques and Diagnostics', 'Techniques for testing and characterising gas discharges and plasmas.'),
+    ('Fundamental Processes and Cross-Sections', 'Collisions and other elementary processes that govern gas discharges.'),
+    ('Emerging and Topical Applications of Gas Discharges', 'New and developing uses of gas discharges.'),
+    ('Measurement Techniques', 'Methods for measuring discharge and plasma properties.'),
 ]
 
 
@@ -219,23 +219,12 @@ def submissions():
         template = f'<a href="{e(template_url)}"{download}>download the abstract template</a>'
         prepare = f'Please {template} and complete it.'
     submit = form_link('abstract_submission_url', 'Submit via Jisc', 'button') or '<p>The submission link will be available here.</p>'
+    topics = '\n'.join(f'      <li>{e(name)}</li>' for name, _ in TOPICS)
     return heading + f'''<section class="page-content"><div class="wrap content-grid submission-content">
   <div>
     <h2>Topics</h2>
     <ul class="submission-topics">
-      <li>Arcs</li>
-      <li>Corona, Barrier and Surface Discharges</li>
-      <li>Glows and Breakdown</li>
-      <li>High-Pressure Plasmas and Applications</li>
-      <li>Low-Pressure Plasmas and Applications</li>
-      <li>Environmental and Medical Applications</li>
-      <li>Pulsed-Power Applications</li>
-      <li>Light Sources</li>
-      <li>Lightning</li>
-      <li>Test Techniques and Diagnostics</li>
-      <li>Fundamental Processes and Cross-Sections</li>
-      <li>Emerging and Topical Applications of Gas Discharges</li>
-      <li>Measurement Techniques</li>
+{topics}
     </ul>
     <h2>How to submit</h2>
     <p>Please follow these two steps to submit your abstract.</p>
