@@ -32,7 +32,7 @@ def icon(name, cls=''):
 
 
 KEY_DATES_URL = 'index.html#key-dates'
-NAV = [('index.html', 'Home'), ('scientific-topics.html', 'Scientific topics'), ('submissions.html', 'Abstracts & downloads'), ('venue.html#travel', 'Travel & transport'), ('venue.html', 'Venue')]
+NAV = [('index.html', 'Home'), ('scientific-topics.html', 'Scientific topics'), ('submissions.html', 'Abstracts & downloads'), ('venue.html#travel', 'Transport and accommodation'), ('venue.html', 'Venue')]
 TOPIC_KEYWORDS = [
     'Gas discharges & plasmas', 'Pulsed-power technology', 'Light sources',
     'Switchgear', 'Environmental technologies', 'Medical applications',
