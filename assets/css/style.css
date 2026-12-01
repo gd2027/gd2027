@@ -180,7 +180,6 @@ p { margin-bottom: 1.25rem; }
 .submission-steps { margin-bottom: 24px; }
 .submission-steps h3 { font-size: 21px; margin-bottom: 10px; }
 .submission-steps strong { overflow-wrap: anywhere; }
-.submission-notice { margin-top: 38px; }
 .venue-photo { margin: 0 0 39px; }
 .venue-photo img { max-height: 370px; object-fit: cover; }
 .venue-photo figcaption { font-size: 12px; margin-top: 9px; color: var(--muted); }
