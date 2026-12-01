@@ -202,7 +202,11 @@ def executive_management_committee():
 
 
 def submissions():
-    heading = page_heading('Abstracts & downloads', 'Abstract submission', 'We welcome abstracts on gas discharges and their applications.')
+    heading = page_heading(
+        'Abstracts & downloads',
+        'Abstract submission',
+        'We welcome abstracts on all topics related to gas discharges and their applications.',
+    )
     template_path = DATA.get('abstract_template')
     if template_path:
         template_file = ROOT / template_path
@@ -217,7 +221,24 @@ def submissions():
     submit = form_link('abstract_submission_url', 'Submit via Jisc', 'button') or '<p>The submission link will be available here.</p>'
     return heading + f'''<section class="page-content"><div class="wrap content-grid submission-content">
   <div>
+    <h2>Topics</h2>
+    <ul class="submission-topics">
+      <li>Arcs</li>
+      <li>Corona, Barrier and Surface Discharges</li>
+      <li>Glows and Breakdown</li>
+      <li>High-Pressure Plasmas and Applications</li>
+      <li>Low-Pressure Plasmas and Applications</li>
+      <li>Environmental and Medical Applications</li>
+      <li>Pulsed-Power Applications</li>
+      <li>Light Sources</li>
+      <li>Lightning</li>
+      <li>Test Techniques and Diagnostics</li>
+      <li>Fundamental Processes and Cross-Sections</li>
+      <li>Emerging and Topical Applications of Gas Discharges</li>
+      <li>Measurement Techniques</li>
+    </ul>
     <h2>How to submit</h2>
+    <p>Please follow these two steps to submit your abstract.</p>
     <div class="submission-steps">
       <h3>Step 1. Prepare your abstract</h3>
       <p>{prepare} Save it as a single PDF named <strong>FirstName_LastName_GD2027Abstract.pdf</strong>, using the corresponding author’s name.</p>
