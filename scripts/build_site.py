@@ -279,9 +279,19 @@ def submissions():
         f'<div class="detail-row"><span class="label">{e(label)}</span>{deadline(key)}</div>'
         for label, key in submission_milestones()
     )
-    submit = form_link('abstract_submission_url', 'Submit an abstract', 'text-link')
-    return heading + f'''<section class="page-content"><div class="wrap content-grid"><div><h2>Submission templates</h2><p>Use the abstract template below to prepare your submission. Authors of accepted abstracts will be invited to submit a full paper.</p><div class="download-list">{template_downloads()}</div>
-  <div class="submission-notice"><h2>Call for abstracts</h2><p>Explore the <a href="scientific-topics.html">scientific topics</a> before submitting your abstract.</p><div class="download-list"><div class="download-row"><div class="download-icon">{icon("file", "file-icon")}<div><h3>Online submission form</h3><p>Microsoft Forms</p></div></div>{submit}</div></div>
+    template_path = DATA.get('abstract_template')
+    template_url = template_path or DATA.get('abstract_template_url')
+    template = 'the abstract template below'
+    if template_url:
+        download = ' download' if template_path else ''
+        template = f'<a href="{e(template_url)}"{download}>the abstract template</a>'
+    submit = form_link('abstract_submission_url', 'submit your abstract via Jisc')
+    instructions = f'Please download and complete {template}'
+    if submit:
+        instructions += f', then {submit} as a single PDF'
+    return heading + f'''<section class="page-content"><div class="wrap content-grid"><div><h2>Submission templates</h2>
+  <p>{instructions}. Authors of accepted abstracts will be invited to submit a full paper.</p><div class="download-list">{template_downloads()}</div>
+  <div class="submission-notice"><h2>Call for abstracts</h2><p>Explore the <a href="scientific-topics.html">scientific topics</a> before submitting your abstract.</p></div>
   {abstract_email_form()}
   <p>For enquiries, please contact <a href="mailto:{e(DATA['email'])}">{e(DATA['email'])}</a>.</p></div>
   </div><aside><div class="detail-panel"><h2>Deadlines and updates</h2>{milestones}<a class="button light" href="{KEY_DATES_URL}">All key dates</a></div><div class="info-note"><a href="mailto:{e(DATA['email'])}">Contact the organising team</a></div></aside>
