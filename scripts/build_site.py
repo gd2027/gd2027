@@ -32,10 +32,6 @@ def icon(name, cls=''):
 
 KEY_DATES_URL = 'index.html#key-dates'
 NAV = [('index.html', 'Home'), ('scientific-topics.html', 'Scientific topics'), ('submissions.html', 'Abstracts & downloads'), ('venue.html#travel', 'Transport and accommodation'), ('venue.html', 'Venue')]
-TOPIC_KEYWORDS = [
-    'Gas discharges & plasmas', 'Pulsed-power technology', 'Light sources',
-    'Switchgear', 'Environmental technologies', 'Medical applications',
-]
 TOPICS = [
     ('Arcs', 'Arc formation, behaviour and applications, including in switchgear.'),
     ('Corona, Barrier and Surface Discharges', 'Discharges in non-uniform fields, across dielectric barriers and along surfaces.'),
@@ -107,8 +103,8 @@ def deadline(key):
     return e(DATA.get(key) or 'To be confirmed')
 
 
-def topic_keywords():
-    return ''.join(f'<li>{e(name)}</li>' for name in TOPIC_KEYWORDS)
+def topic_list_items():
+    return '\n'.join(f'      <li>{e(name)}</li>' for name, _ in TOPICS)
 
 
 def form_link(key, label, cls=''):
@@ -133,10 +129,15 @@ def local_guide():
 def home():
     return f'''<section class="hero" aria-labelledby="hero-heading">
   <img class="hero-image" src="figure/University-of-Liverpool-Image-Gallery-2.jpg.webp" alt="Red-brick University of Liverpool campus buildings overlooking a green courtyard" fetchpriority="high" width="2200" height="1366">
-  <div class="wrap"><span class="eyebrow">{e(DATA['short_name'])}</span><h1 id="hero-heading">{e(CONFERENCE_NAME)}</h1>
-  <div class="hero-meta"><span>{icon('calendar')}{e(DATA['dates'])}</span><span>{icon('pin')}{e(DATA['city'])}, {e(DATA['country'])}</span></div>
-  <div class="hero-actions"><a class="button" href="submissions.html">Abstract submission</a>{form_link('registration_url', 'Register', 'button hero-register')}<a class="text-link" href="#key-dates">Key dates</a></div>
-  <div class="hero-keywords"><span class="eyebrow">Scientific keywords</span><ul aria-label="Scientific keywords">{topic_keywords()}</ul></div></div>
+  <div class="wrap">
+    <div><span class="eyebrow">{e(DATA['short_name'])}</span><h1 id="hero-heading">{e(CONFERENCE_NAME)}</h1>
+      <div class="hero-meta"><span>{icon('calendar')}{e(DATA['dates'])}</span><span>{icon('pin')}{e(DATA['city'])}, {e(DATA['country'])}</span></div>
+      <div class="hero-actions"><a class="button" href="submissions.html">Abstract submission</a>{form_link('registration_url', 'Register', 'button hero-register')}<a class="text-link" href="#key-dates">Key dates</a></div>
+    </div>
+    <div class="hero-keywords"><span class="eyebrow">Scientific keywords</span><ul aria-label="Scientific keywords">
+{topic_list_items()}
+    </ul></div>
+  </div>
 </section>
 <section class="facts" aria-label="Conference at a glance"><div class="wrap">
   <div class="fact">{icon('calendar')}<div><span class="label">Save the date</span><strong>{e(DATA['dates'])}</strong></div></div>
@@ -219,12 +220,11 @@ def submissions():
         template = f'<a href="{e(template_url)}"{download}>download the abstract template</a>'
         prepare = f'Please {template} and complete it.'
     submit = form_link('abstract_submission_url', 'Submit via Jisc', 'button') or '<p>The submission link will be available here.</p>'
-    topics = '\n'.join(f'      <li>{e(name)}</li>' for name, _ in TOPICS)
     return heading + f'''<section class="page-content"><div class="wrap content-grid submission-content">
   <div>
     <h2>Topics</h2>
     <ul class="submission-topics">
-{topics}
+{topic_list_items()}
     </ul>
     <h2>How to submit</h2>
     <p>Please follow these two steps to submit your abstract.</p>
