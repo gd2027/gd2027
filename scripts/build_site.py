@@ -224,17 +224,19 @@ def submissions():
         if not template_file.is_file() or not template_file.resolve().is_relative_to((ROOT / 'documents').resolve()):
             raise ValueError(f'Download must exist inside documents/: {template_path}')
     template_url = template_path or DATA.get('abstract_template_url')
-    prepare = 'Save your completed abstract as a single PDF.'
+    prepare = 'Complete your abstract.'
     if template_url:
         download = ' download' if template_path else ''
-        template = f'<a href="{e(template_url)}"{download}>Download the abstract template</a>'
-        prepare = f'{template}, complete it, and save it as a single PDF.'
-    submit = form_link('abstract_submission_url', 'Upload your PDF via Jisc') or 'The submission link will be available here'
+        template = f'<a href="{e(template_url)}"{download}>download the abstract template</a>'
+        prepare = f'Please {template} and complete it.'
+    submit = form_link('abstract_submission_url', 'Submit via Jisc', 'button') or '<p>The submission link will be available here.</p>'
     return heading + f'''<section class="page-content"><div class="wrap content-grid"><div><h2>How to submit</h2>
-  <ol class="submission-steps">
-    <li><strong>Prepare your abstract.</strong> {prepare}</li>
-    <li><strong>Submit your abstract.</strong> {submit}.</li>
-  </ol>
+  <div class="submission-steps">
+    <h3>Step 1. Prepare your abstract</h3>
+    <p>{prepare} Save it as a single PDF named <strong>FirstName_LastName_GD2027Abstract.pdf</strong>, using the corresponding author’s name.</p>
+    <h3>Step 2. Submit your abstract</h3>
+    {submit}
+  </div>
   <p>Authors of accepted abstracts will be invited to submit a full paper.</p>
   <div class="submission-notice"><h2>Call for abstracts</h2><p>Explore the <a href="scientific-topics.html">scientific topics</a> before submitting your abstract.</p></div>
   <p>For enquiries, please contact <a href="mailto:{e(DATA['email'])}">{e(DATA['email'])}</a>.</p></div>

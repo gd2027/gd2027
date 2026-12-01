@@ -177,8 +177,9 @@ p { margin-bottom: 1.25rem; }
 .date-table tbody th { font-weight: 600; }
 .date-table td { color: var(--muted); }
 .date-table td a { color: var(--ink); }
-.submission-steps { margin: 0 0 20px; padding-inline-start: 1.5em; }
-.submission-steps li + li { margin-top: 12px; }
+.submission-steps { margin-bottom: 24px; }
+.submission-steps h3 { font-size: 21px; margin-bottom: 10px; }
+.submission-steps strong { overflow-wrap: anywhere; }
 .submission-notice { margin-top: 38px; }
 .venue-photo { margin: 0 0 39px; }
 .venue-photo img { max-height: 370px; object-fit: cover; }
