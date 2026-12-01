@@ -75,6 +75,8 @@ python3 scripts/build_site.py
 
 首页的 **Abstract submission** 按钮进入 **Abstracts & downloads** 页面。该页面 **Call for abstracts** 下的投稿入口在新标签页打开 Microsoft Forms，表单地址通过 `content/conference.json` 中的 `abstract_submission_url` 维护。投稿模板可在 **Abstracts & downloads** 页面下载。摘要与全文继续使用 GD2026 的模板，研究范围沿用 GD2026 的主题。委员会和历届会议资料见 GD2023 的历史页面。[GD2026 投稿模板](https://www.gd2026.org.uk/abstract--full-paper-template-format.html) · [GD2026 科学主题](https://www.gd2026.org.uk/scientific-topics.html) · [GD2023 会议档案](https://www.inp-greifswald.de/en/news/events/events-detail/23rd-international-conference-on-gas-discharges-and-their-applications)
 
+**Submit by email** 是摘要投稿的备用入口。表单在浏览器生成主题为 `[GD2027 Abstract]` 的邮件正文。作者使用自己的邮箱发送，可在正文粘贴摘要或添加 Word/PDF 附件。收件地址使用 `content/conference.json` 中的 `email`。
+
 首页右侧提供院系介绍、研究页面及利物浦景点的官方链接。这些链接和简短介绍在 `content/conference.json` 的 `department_about_url`、`department_research_url` 和 `local_attractions` 中维护。
 
 顶部导航的 **Registration** 和首页的 **Register** 按钮链接到 Microsoft Forms 的参会者填写页面，在新标签页中打开。链接通过 `content/conference.json` 的 `registration_url` 维护。应使用“收集回复 / Collect responses”提供的填写地址，避免使用 `DesignPageV2.aspx` 编辑地址。当前表单已在未登录状态下验证可查看，未填写或提交测试数据。注册信息由 Microsoft Forms 收集，本网站不保存表单回复。

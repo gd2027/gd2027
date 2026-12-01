@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 import shutil
 import sys
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = json.loads((ROOT / 'content/conference.json').read_text(encoding='utf-8'))
@@ -63,7 +63,7 @@ def header(active):
     return f'''<a class="skip-link" href="#main">Skip to main content</a>
 <div class="utility"><div class="wrap"><p>{e(DATA['university'])} <span class="place">&nbsp; / &nbsp; {e(DATA['country'])}</span></p><p>{e(DATA['dates'])}</p></div></div>
 <header class="site-header"><div class="wrap header-inner">
-  <a class="brand" href="index.html" aria-label="GD2027 home"><div><div class="brand-word">GD<span>2027</span></div><span class="brand-tag">GAS DISCHARGES & APPLICATIONS</span></div></a>
+  <a class="brand" href="index.html" aria-label="GD2027 home"><div><div class="brand-word">GD<span>2027</span></div><span class="brand-tag">GAS DISCHARGES AND THEIR APPLICATIONS</span></div></a>
   <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu {icon('menu')}</button>
   <nav class="site-nav" id="site-nav" aria-label="Main navigation">{links}</nav>
 </div></header>'''
@@ -88,12 +88,17 @@ def page(filename, title, description, main):
     favicon_version = hashlib.sha256((ROOT / 'assets/images/favicon.svg').read_bytes()).hexdigest()[:10]
     style_version = hashlib.sha256((ROOT / 'assets/css/style.css').read_bytes()).hexdigest()[:10]
     script_version = hashlib.sha256((ROOT / 'assets/js/main.js').read_bytes()).hexdigest()[:10]
+    submission_script = ''
+    if filename == 'submissions.html':
+        script_path = 'assets/js/abstract-email.js'
+        version = hashlib.sha256((ROOT / script_path).read_bytes()).hexdigest()[:10]
+        submission_script = f'\n<script src="{script_path}?v={version}" defer></script>'
     return f'''<!doctype html>
 <html lang="en-GB"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)} | GD2027 · Liverpool</title><meta name="description" content="{e(description)}">
 <meta name="theme-color" content="#112e3b"><meta property="og:title" content="{e(title)} | GD2027"><meta property="og:description" content="{e(description)}"><meta property="og:type" content="website">
-<link rel="icon" href="assets/images/favicon.svg?v={favicon_version}" type="image/svg+xml"><link rel="stylesheet" href="assets/css/style.css?v={style_version}"><script src="assets/js/main.js?v={script_version}" defer></script>
+<link rel="icon" href="assets/images/favicon.svg?v={favicon_version}" type="image/svg+xml"><link rel="stylesheet" href="assets/css/style.css?v={style_version}"><script src="assets/js/main.js?v={script_version}" defer></script>{submission_script}
 <script type="application/ld+json">{structured_json}</script>
 <noscript><style>@media(max-width:960px){{.site-header{{position:static}}.header-inner{{flex-wrap:wrap;padding-block:18px}}.menu-toggle{{display:none}}.site-nav{{display:flex;position:static;flex-direction:row;flex-wrap:wrap;box-shadow:none;padding:0;border:0}}.site-nav a{{padding:8px 10px}}}}</style></noscript>
 </head><body>{header(filename)}<main id="main">{main}</main>{contact_strip() if filename != 'index.html' else ''}</body></html>
@@ -240,6 +245,34 @@ def template_downloads():
     ])
 
 
+def abstract_email_form():
+    address = e(DATA['email'])
+    subject = '[GD2027 Abstract]'
+    draft = f'mailto:{address}?subject={quote(subject)}'
+    return f'''<details id="submit-by-email" class="email-submission" open>
+    <summary>Submit by email</summary>
+    <p>Send your title and author names to <a href="{draft}">{address}</a> with the subject <strong>{subject}</strong>. Paste the abstract into the message or attach the completed Word or PDF file.</p>
+    <form id="abstract-email-form" data-email="{address}" data-subject="{subject}" hidden>
+      <label for="abstract-email-title">Abstract title</label>
+      <input id="abstract-email-title" type="text" required>
+      <label for="abstract-email-authors">Author names</label>
+      <input id="abstract-email-authors" type="text" required>
+      <label for="abstract-email-text">Abstract text (optional if attached)</label>
+      <textarea id="abstract-email-text" rows="5"></textarea>
+      <button type="submit" class="button">Prepare email</button>
+      <div id="abstract-email-draft" hidden>
+        <label for="abstract-email-body">Email text</label>
+        <textarea id="abstract-email-body" rows="7" readonly></textarea>
+        <div class="email-submission-actions">
+          <a id="abstract-email-open" class="button light" href="{draft}">Open email draft</a>
+          <button type="button" id="abstract-email-copy" class="button light">Copy email text</button>
+        </div>
+        <p id="abstract-email-status" role="status"></p>
+      </div>
+    </form>
+  </details>'''
+
+
 def submissions():
     heading = page_heading('Abstracts & downloads', 'Abstract submission', 'We welcome abstracts on gas discharges and their applications. Find the submission templates and deadlines below.')
     milestones = ''.join(
@@ -249,6 +282,7 @@ def submissions():
     submit = form_link('abstract_submission_url', 'Submit an abstract', 'text-link')
     return heading + f'''<section class="page-content"><div class="wrap content-grid"><div><h2>Submission templates</h2><p>Use the abstract template below to prepare your submission. Authors of accepted abstracts will be invited to submit a full paper.</p><div class="download-list">{template_downloads()}</div>
   <div class="submission-notice"><h2>Call for abstracts</h2><p>Explore the <a href="scientific-topics.html">scientific topics</a> before submitting your abstract.</p><div class="download-list"><div class="download-row"><div class="download-icon">{icon("file", "file-icon")}<div><h3>Online submission form</h3><p>Microsoft Forms</p></div></div>{submit}</div></div>
+  {abstract_email_form()}
   <p>For enquiries, please contact <a href="mailto:{e(DATA['email'])}">{e(DATA['email'])}</a>.</p></div>
   </div><aside><div class="detail-panel"><h2>Deadlines and updates</h2>{milestones}<a class="button light" href="{KEY_DATES_URL}">All key dates</a></div><div class="info-note"><a href="mailto:{e(DATA['email'])}">Contact the organising team</a></div></aside>
 </div></section>'''
