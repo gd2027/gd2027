@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 import shutil
 import sys
-from urllib.parse import quote, urlparse
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = json.loads((ROOT / 'content/conference.json').read_text(encoding='utf-8'))
@@ -25,7 +25,6 @@ def icon(name, cls=''):
         'pin': '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
         'globe': '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5h14M5 17.5h14"/>',
         'mail': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
-        'file': '<path d="M5 2h9l5 5v15H5Z"/><path d="M14 2v6h5M8 12h8M8 16h8"/>',
         'menu': '<path d="M3 6h18M3 12h18M3 18h18"/>',
     }
     return f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{paths[name]}</svg>'
@@ -88,17 +87,12 @@ def page(filename, title, description, main):
     favicon_version = hashlib.sha256((ROOT / 'assets/images/favicon.svg').read_bytes()).hexdigest()[:10]
     style_version = hashlib.sha256((ROOT / 'assets/css/style.css').read_bytes()).hexdigest()[:10]
     script_version = hashlib.sha256((ROOT / 'assets/js/main.js').read_bytes()).hexdigest()[:10]
-    submission_script = ''
-    if filename == 'submissions.html':
-        script_path = 'assets/js/abstract-email.js'
-        version = hashlib.sha256((ROOT / script_path).read_bytes()).hexdigest()[:10]
-        submission_script = f'\n<script src="{script_path}?v={version}" defer></script>'
     return f'''<!doctype html>
 <html lang="en-GB"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)} | GD2027 · Liverpool</title><meta name="description" content="{e(description)}">
 <meta name="theme-color" content="#112e3b"><meta property="og:title" content="{e(title)} | GD2027"><meta property="og:description" content="{e(description)}"><meta property="og:type" content="website">
-<link rel="icon" href="assets/images/favicon.svg?v={favicon_version}" type="image/svg+xml"><link rel="stylesheet" href="assets/css/style.css?v={style_version}"><script src="assets/js/main.js?v={script_version}" defer></script>{submission_script}
+<link rel="icon" href="assets/images/favicon.svg?v={favicon_version}" type="image/svg+xml"><link rel="stylesheet" href="assets/css/style.css?v={style_version}"><script src="assets/js/main.js?v={script_version}" defer></script>
 <script type="application/ld+json">{structured_json}</script>
 <noscript><style>@media(max-width:960px){{.site-header{{position:static}}.header-inner{{flex-wrap:wrap;padding-block:18px}}.menu-toggle{{display:none}}.site-nav{{display:flex;position:static;flex-direction:row;flex-wrap:wrap;box-shadow:none;padding:0;border:0}}.site-nav a{{padding:8px 10px}}}}</style></noscript>
 </head><body>{header(filename)}<main id="main">{main}</main>{contact_strip() if filename != 'index.html' else ''}</body></html>
@@ -218,81 +212,31 @@ def executive_management_committee():
 </section>'''
 
 
-def download_row(key, title, explanation):
-    path = DATA.get(key)
-    url = DATA.get(f'{key}_url')
-    if path:
-        resolved = ROOT / path
-        if not resolved.is_file() or not resolved.resolve().is_relative_to((ROOT / 'documents').resolve()):
-            raise ValueError(f'Download must exist inside documents/: {path}')
-        size = max(1, round(resolved.stat().st_size / 1024))
-        kind = resolved.suffix.lstrip('.').upper()
-        description = f'{e(explanation)} · {kind} · {size} KB'
-        action = f'<a class="text-link" href="{e(path)}" download aria-label="Download {e(title)}">Download</a>'
-    elif url:
-        description = 'GD2026 format accepted for GD2027 · DOC'
-        action = f'<a class="text-link" href="{e(url)}" aria-label="Download {e(title)}">Download</a>'
-    else:
-        description = e(explanation)
-        action = '<span class="status">To be published</span>'
-    return f'<div class="download-row"><div class="download-icon">{icon("file", "file-icon")}<div><h3>{e(title)}</h3><p>{description}</p></div></div>{action}</div>'
-
-
-def template_downloads():
-    return ''.join([
-        download_row('abstract_template', 'Abstract template', 'Format for conference abstracts'),
-        download_row('full_paper_template', 'Full paper template', 'Format for conference papers'),
-    ])
-
-
-def abstract_email_form():
-    address = e(DATA['email'])
-    subject = '[GD2027 Abstract]'
-    draft = f'mailto:{address}?subject={quote(subject)}'
-    return f'''<details id="submit-by-email" class="email-submission" open>
-    <summary>Submit by email</summary>
-    <p>Send your title and author names to <a href="{draft}">{address}</a> with the subject <strong>{subject}</strong>. Paste the abstract into the message or attach the completed Word or PDF file.</p>
-    <form id="abstract-email-form" data-email="{address}" data-subject="{subject}" hidden>
-      <label for="abstract-email-title">Abstract title</label>
-      <input id="abstract-email-title" type="text" required>
-      <label for="abstract-email-authors">Author names</label>
-      <input id="abstract-email-authors" type="text" required>
-      <label for="abstract-email-text">Abstract text (optional if attached)</label>
-      <textarea id="abstract-email-text" rows="5"></textarea>
-      <button type="submit" class="button">Prepare email</button>
-      <div id="abstract-email-draft" hidden>
-        <label for="abstract-email-body">Email text</label>
-        <textarea id="abstract-email-body" rows="7" readonly></textarea>
-        <div class="email-submission-actions">
-          <a id="abstract-email-open" class="button light" href="{draft}">Open email draft</a>
-          <button type="button" id="abstract-email-copy" class="button light">Copy email text</button>
-        </div>
-        <p id="abstract-email-status" role="status"></p>
-      </div>
-    </form>
-  </details>'''
-
-
 def submissions():
-    heading = page_heading('Abstracts & downloads', 'Abstract submission', 'We welcome abstracts on gas discharges and their applications. Find the submission templates and deadlines below.')
+    heading = page_heading('Abstracts & downloads', 'Abstract submission', 'We welcome abstracts on gas discharges and their applications.')
     milestones = ''.join(
         f'<div class="detail-row"><span class="label">{e(label)}</span>{deadline(key)}</div>'
         for label, key in submission_milestones()
     )
     template_path = DATA.get('abstract_template')
+    if template_path:
+        template_file = ROOT / template_path
+        if not template_file.is_file() or not template_file.resolve().is_relative_to((ROOT / 'documents').resolve()):
+            raise ValueError(f'Download must exist inside documents/: {template_path}')
     template_url = template_path or DATA.get('abstract_template_url')
-    template = 'the abstract template below'
+    prepare = 'Save your completed abstract as a single PDF.'
     if template_url:
         download = ' download' if template_path else ''
-        template = f'<a href="{e(template_url)}"{download}>the abstract template</a>'
-    submit = form_link('abstract_submission_url', 'submit your abstract via Jisc')
-    instructions = f'Please download and complete {template}'
-    if submit:
-        instructions += f', then {submit} as a single PDF'
-    return heading + f'''<section class="page-content"><div class="wrap content-grid"><div><h2>Submission templates</h2>
-  <p>{instructions}. Authors of accepted abstracts will be invited to submit a full paper.</p><div class="download-list">{template_downloads()}</div>
+        template = f'<a href="{e(template_url)}"{download}>Download the abstract template</a>'
+        prepare = f'{template}, complete it, and save it as a single PDF.'
+    submit = form_link('abstract_submission_url', 'Upload your PDF via Jisc') or 'The submission link will be available here'
+    return heading + f'''<section class="page-content"><div class="wrap content-grid"><div><h2>How to submit</h2>
+  <ol class="submission-steps">
+    <li><strong>Prepare your abstract.</strong> {prepare}</li>
+    <li><strong>Submit your abstract.</strong> {submit}.</li>
+  </ol>
+  <p>Authors of accepted abstracts will be invited to submit a full paper.</p>
   <div class="submission-notice"><h2>Call for abstracts</h2><p>Explore the <a href="scientific-topics.html">scientific topics</a> before submitting your abstract.</p></div>
-  {abstract_email_form()}
   <p>For enquiries, please contact <a href="mailto:{e(DATA['email'])}">{e(DATA['email'])}</a>.</p></div>
   </div><aside><div class="detail-panel"><h2>Deadlines and updates</h2>{milestones}<a class="button light" href="{KEY_DATES_URL}">All key dates</a></div><div class="info-note"><a href="mailto:{e(DATA['email'])}">Contact the organising team</a></div></aside>
 </div></section>'''

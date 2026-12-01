@@ -73,9 +73,7 @@ python3 scripts/build_site.py
 
 会议日期为 **2027 年 9 月 12–17 日**。当前征稿、审稿和注册日期见首页的 **Key dates**。2027 年 4 月 30 日为全文投稿详情公布日期。交通指南见 **Venue** 页面的 **Planning your visit**。会场房间、住宿和详细日程待公布。
 
-首页的 **Abstract submission** 按钮进入 **Abstracts & downloads** 页面。该页面 **Submission templates** 下的说明链接到摘要模板和 Jisc 投稿表单。作者填写模板后以单个 PDF 提交，表单地址通过 `content/conference.json` 中的 `abstract_submission_url` 维护。摘要与全文继续使用 GD2026 的模板，研究范围沿用 GD2026 的主题。委员会和历届会议资料见 GD2023 的历史页面。[GD2026 投稿模板](https://www.gd2026.org.uk/abstract--full-paper-template-format.html) · [GD2026 科学主题](https://www.gd2026.org.uk/scientific-topics.html) · [GD2023 会议档案](https://www.inp-greifswald.de/en/news/events/events-detail/23rd-international-conference-on-gas-discharges-and-their-applications)
-
-**Submit by email** 是摘要投稿的备用入口。表单在浏览器生成主题为 `[GD2027 Abstract]` 的邮件正文。作者使用自己的邮箱发送，可在正文粘贴摘要或添加 Word/PDF 附件。收件地址使用 `content/conference.json` 中的 `email`。
+首页的 **Abstract submission** 按钮进入 **Abstracts & downloads** 页面。**How to submit** 的第一步链接到 GD2026 摘要模板，第二步链接到 Jisc 投稿表单。作者填写模板后以单个 PDF 提交，表单地址通过 `content/conference.json` 中的 `abstract_submission_url` 维护。研究范围沿用 GD2026 的主题。委员会和历届会议资料见 GD2023 的历史页面。[GD2026 投稿模板](https://www.gd2026.org.uk/abstract--full-paper-template-format.html) · [GD2026 科学主题](https://www.gd2026.org.uk/scientific-topics.html) · [GD2023 会议档案](https://www.inp-greifswald.de/en/news/events/events-detail/23rd-international-conference-on-gas-discharges-and-their-applications)
 
 首页右侧提供院系介绍、研究页面及利物浦景点的官方链接。这些链接和简短介绍在 `content/conference.json` 的 `department_about_url`、`department_research_url` 和 `local_attractions` 中维护。
 

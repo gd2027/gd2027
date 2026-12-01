@@ -177,29 +177,9 @@ p { margin-bottom: 1.25rem; }
 .date-table tbody th { font-weight: 600; }
 .date-table td { color: var(--muted); }
 .date-table td a { color: var(--ink); }
-.status { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: #697671; padding: 6px 10px; background: #eef0eb; white-space: nowrap; }
-.status::before { content: ''; width: 5px; height: 5px; background: #85938b; border-radius: 50%; }
-.download-list { margin-top: 32px; }
-.download-row { display: flex; justify-content: space-between; align-items: center; gap: 20px; border-top: 1px solid var(--line); padding: 24px 0; }
-.download-row:last-child { border-bottom: 1px solid var(--line); }
-.download-row h3 { font-size: 18px; font-weight: 550; margin: 0 0 5px; }
-.download-row p { font-size: 13px; margin: 0; }
-.download-icon { display: flex; align-items: center; gap: 16px; }
-.file-icon { width: 29px; height: 33px; color: var(--red); }
+.submission-steps { margin: 0 0 20px; padding-inline-start: 1.5em; }
+.submission-steps li + li { margin-top: 12px; }
 .submission-notice { margin-top: 38px; }
-.email-submission { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-block: 16px; }
-.email-submission summary { width: fit-content; cursor: pointer; padding-block: 6px; font-size: 1.125rem; font-weight: 650; }
-.email-submission[open] summary { margin-bottom: 12px; }
-.email-submission p { font-size: 1rem; }
-.email-submission label { display: block; font-size: 1rem; font-weight: 600; }
-.email-submission :is(input, textarea) { display: block; width: 100%; margin: 5px 0 16px; padding: 8px 11px; background: white; color: var(--ink); border: 1px solid #7e8c88; border-radius: 0; font: inherit; font-weight: 400; }
-.email-submission textarea { resize: vertical; }
-.email-submission textarea[readonly] { background: var(--paper); }
-.email-submission button { cursor: pointer; }
-#abstract-email-draft { margin-top: 24px; }
-.email-submission-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-#abstract-email-status { margin: 8px 0 0; }
-#abstract-email-status:empty { margin: 0; }
 .venue-photo { margin: 0 0 39px; }
 .venue-photo img { max-height: 370px; object-fit: cover; }
 .venue-photo figcaption { font-size: 12px; margin-top: 9px; color: var(--muted); }
@@ -280,8 +260,6 @@ p { margin-bottom: 1.25rem; }
   .topic-details { grid-template-columns: 1fr; }
   .topic-item { gap: 10px; }
   .date-table th:first-child { width: 37%; padding-inline-end: 12px; }
-  .download-row { align-items: start; flex-direction: column; gap: 16px; }
-  .download-row > .text-link, .download-row > .status { margin-left: 45px; }
   .detail-panel { padding: 23px; }
 }
 @media (prefers-reduced-motion: reduce) {
