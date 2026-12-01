@@ -41,6 +41,19 @@ def _access_code(secret: bytes, response_id: str) -> str:
     return base64.urlsafe_b64encode(digest).decode('ascii').rstrip('=')
 
 
+def _authorized_response_id(secret: bytes, response_id: str, access_code: str) -> Optional[str]:
+    try:
+        response_id = _response_id(response_id)
+    except ValueError:
+        return None
+    access_code = access_code.strip()
+    if len(access_code) != _CODE_LENGTH or not access_code.isascii():
+        return None
+    if not hmac.compare_digest(_access_code(secret, response_id), access_code):
+        return None
+    return response_id
+
+
 class StatusStore:
     def __init__(self, data_dir: Path):
         self.data_dir = Path(data_dir).expanduser().resolve()
@@ -71,6 +84,7 @@ class StatusStore:
         if len(key) != _KEY_BYTES:
             raise ValueError('The tracker access key is invalid.')
         with closing(sqlite3.connect(f'{self._database.as_uri()}?mode=rw', uri=True)) as connection:
+            connection.execute('PRAGMA foreign_keys = ON')
             with connection:
                 yield connection, key
 
@@ -99,12 +113,51 @@ class StatusStore:
             os.close(fd)
 
         with self._connection() as (connection, _):
+            connection.execute('BEGIN IMMEDIATE')
             connection.execute('''
                 CREATE TABLE IF NOT EXISTS submissions (
                     response_id TEXT PRIMARY KEY,
                     status TEXT NOT NULL DEFAULT 'received'
                         CHECK (status IN ('received', 'under-review', 'accepted', 'not-accepted'))
                 )
+            ''')
+            connection.execute('''
+                CREATE TABLE IF NOT EXISTS submission_history (
+                    sequence INTEGER PRIMARY KEY,
+                    response_id TEXT NOT NULL REFERENCES submissions (response_id),
+                    status TEXT NOT NULL,
+                    changed_at TEXT
+                )
+            ''')
+            connection.execute('''
+                CREATE INDEX IF NOT EXISTS submission_history_by_response
+                ON submission_history (response_id, sequence)
+            ''')
+            # Existing submissions predate timestamp recording.
+            connection.execute('''
+                INSERT INTO submission_history (response_id, status)
+                SELECT response_id, status FROM submissions
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM submission_history
+                    WHERE submission_history.response_id = submissions.response_id
+                )
+            ''')
+            connection.execute('''
+                CREATE TRIGGER IF NOT EXISTS record_submission_received
+                AFTER INSERT ON submissions
+                BEGIN
+                    INSERT INTO submission_history (response_id, status, changed_at)
+                    VALUES (NEW.response_id, NEW.status, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
+                END
+            ''')
+            connection.execute('''
+                CREATE TRIGGER IF NOT EXISTS record_submission_status_change
+                AFTER UPDATE OF status ON submissions
+                WHEN OLD.status <> NEW.status
+                BEGIN
+                    INSERT INTO submission_history (response_id, status, changed_at)
+                    VALUES (NEW.response_id, NEW.status, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
+                END
             ''')
 
     def import_csv(self, path: Path, id_column: Optional[str] = None) -> int:
@@ -161,13 +214,18 @@ class StatusStore:
 
     def lookup(self, response_id: str, access_code: str) -> Optional[str]:
         with self._connection() as (connection, key):
-            try:
-                response_id = _response_id(response_id)
-            except ValueError:
+            match = _authorized_response_id(key, response_id, access_code)
+            if match is None:
                 return None
-            access_code = access_code.strip()
-            if len(access_code) != _CODE_LENGTH or not access_code.isascii():
+            return self._get_status(connection, match)
+
+    def lookup_history(self, response_id: str, access_code: str) -> Optional[list[tuple[str, Optional[str]]]]:
+        with self._connection() as (connection, key):
+            match = _authorized_response_id(key, response_id, access_code)
+            if match is None:
                 return None
-            if not hmac.compare_digest(_access_code(key, response_id), access_code):
-                return None
-            return self._get_status(connection, response_id)
+            rows = connection.execute('''
+                SELECT status, changed_at FROM submission_history
+                WHERE response_id = ? ORDER BY sequence
+            ''', (match,)).fetchall()
+            return rows or None

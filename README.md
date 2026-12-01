@@ -97,7 +97,11 @@ python3 -m abstract_tracking --data-dir "$gd2027_demo_dir" serve
 
 在 `http://127.0.0.1:8081/` 输入 `DEMO-001` 和上一条 `access-code` 命令输出的查询码。实际使用时，组委会手动导入 Jisc 导出的 CSV，再按编号把查询码发给通讯作者。重复导入会跳过已有编号。`set-status` 可设为 `received`、`under-review`、`accepted` 或 `not-accepted`。
 
+作者查询后会看到当前进度和 **Show status history**。每次状态真正改变才会写入一条历史。升级已有试点时，先用原来的 `--data-dir` 再运行一次 `init`，补上历史表。已有稿件的当前状态会显示为一条无日期的历史记录。
+
 正式上线时，使用有 HTTPS 的学校托管或获批准的服务。将 `GD2027_TRACKING_DIR` 指向仓库之外的持久化私有目录，通过 WSGI 部署 `abstract_tracking.web:create_app`。组委会通过有权访问该私有目录的服务器账号运行管理命令，同时备份数据库和密钥。确认作者查询流程后，将 HTTPS 网址填入 `content/conference.json` 的 `abstract_status_url` 并重新生成网站，投稿页就会显示 **Check submission status**。
+
+选择托管服务时，要有持久磁盘和仅供组委会使用的管理终端。例如可在获批准的 Render Python 服务上将磁盘挂载到 `/var/data`，设置 `GD2027_TRACKING_DIR=/var/data/gd2027`，启动 `gunicorn 'abstract_tracking.web:create_app()'`，再从托管终端执行 `init`、`import-csv` 和 `set-status`。服务器重启后同一磁盘上的状态和历史仍可查询。[Render 持久磁盘](https://render.com/docs/disks) · [Render 终端](https://render.com/docs/ssh)
 
 ## 图片来源
 
