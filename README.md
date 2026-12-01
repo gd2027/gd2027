@@ -79,6 +79,26 @@ python3 scripts/build_site.py
 
 顶部导航的 **Registration** 和首页的 **Register** 按钮链接到 Microsoft Forms 的参会者填写页面，在新标签页中打开。链接通过 `content/conference.json` 的 `registration_url` 维护。应使用“收集回复 / Collect responses”提供的填写地址，避免使用 `DesignPageV2.aspx` 编辑地址。当前表单已在未登录状态下验证可查看，未填写或提交测试数据。注册信息由 Microsoft Forms 收集，本网站不保存表单回复。
 
+## 摘要状态查询
+
+在 Jisc 选择 **Build → Settings → Show response ID**，让作者在提交成功后看到自己的编号。表单需收集通讯作者邮箱，供组委会发送私人查询码。收到新稿后，在 **Analyse → Overview → Download** 导出 **Uncoded CSV**，勾选 **Include response IDs**。[Jisc 设置](https://onlinesurveys.jisc.ac.uk/helpandsupport/survey/build/build-settings/) · [导出说明](https://onlinesurveys.jisc.ac.uk/helpandsupport/downloading-your-responses/)
+
+在仓库根目录运行以下命令，用假数据试跑。
+
+```bash
+gd2027_demo_dir=$(mktemp -d)
+printf 'Response ID\nDEMO-001\n' > "$gd2027_demo_dir/demo.csv"
+python3 -m abstract_tracking --data-dir "$gd2027_demo_dir" init
+python3 -m abstract_tracking --data-dir "$gd2027_demo_dir" import-csv "$gd2027_demo_dir/demo.csv"
+python3 -m abstract_tracking --data-dir "$gd2027_demo_dir" set-status DEMO-001 under-review
+python3 -m abstract_tracking --data-dir "$gd2027_demo_dir" access-code DEMO-001
+python3 -m abstract_tracking --data-dir "$gd2027_demo_dir" serve
+```
+
+在 `http://127.0.0.1:8081/` 输入 `DEMO-001` 和上一条 `access-code` 命令输出的查询码。实际使用时，组委会手动导入 Jisc 导出的 CSV，再按编号把查询码发给通讯作者。重复导入会跳过已有编号。`set-status` 可设为 `received`、`under-review`、`accepted` 或 `not-accepted`。
+
+正式上线时，使用有 HTTPS 的学校托管或获批准的服务。将 `GD2027_TRACKING_DIR` 指向仓库之外的持久化私有目录，通过 WSGI 部署 `abstract_tracking.web:create_app`。组委会通过有权访问该私有目录的服务器账号运行管理命令，同时备份数据库和密钥。确认作者查询流程后，将 HTTPS 网址填入 `content/conference.json` 的 `abstract_status_url` 并重新生成网站，投稿页就会显示 **Check submission status**。
+
 ## 图片来源
 
 首页顶部校园照片使用用户提供的 `figure/University-of-Liverpool-Image-Gallery-2.jpg.webp`，图片文件未改动。

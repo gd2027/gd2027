@@ -129,7 +129,7 @@ def local_guide():
 def home():
     return f'''<section class="hero" aria-labelledby="hero-heading">
   <img class="hero-image" src="figure/University-of-Liverpool-Image-Gallery-2.jpg.webp" alt="Red-brick University of Liverpool campus buildings overlooking a green courtyard" fetchpriority="high" width="2200" height="1366">
-  <div class="wrap">
+  <div class="wrap hero-layout">
     <div><span class="eyebrow">{e(DATA['short_name'])}</span><h1 id="hero-heading">{e(CONFERENCE_NAME)}</h1>
       <div class="hero-meta"><span>{icon('calendar')}{e(DATA['dates'])}</span><span>{icon('pin')}{e(DATA['city'])}, {e(DATA['country'])}</span></div>
       <div class="hero-actions"><a class="button" href="submissions.html">Abstract submission</a>{form_link('registration_url', 'Register', 'button hero-register')}<a class="text-link" href="#key-dates">Key dates</a></div>
@@ -220,6 +220,8 @@ def submissions():
         template = f'<a href="{e(template_url)}"{download}>download the abstract template</a>'
         prepare = f'Please {template} and complete it.'
     submit = form_link('abstract_submission_url', 'Submit via Jisc', 'button') or '<p>The submission link will be available here.</p>'
+    status_link = form_link('abstract_status_url', 'Check submission status', 'text-link')
+    status_paragraph = f'\n    <p>{status_link}</p>' if status_link else ''
     return heading + f'''<section class="page-content"><div class="wrap content-grid submission-content">
   <div>
     <h2>Topics</h2>
@@ -234,7 +236,7 @@ def submissions():
       <h3>Step 2. Submit your abstract</h3>
       {submit}
     </div>
-    <p>Authors of accepted abstracts will be invited to submit a full paper.</p>
+    <p>Authors of accepted abstracts will be invited to submit a full paper.</p>{status_paragraph}
     <p>For enquiries, please contact <a href="mailto:{e(DATA['email'])}">{e(DATA['email'])}</a>.</p>
   </div>
 </div></section>'''
