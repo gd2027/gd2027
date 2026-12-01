@@ -131,7 +131,12 @@ function renderProgress(history) {
 
 export default {
   async fetch(request, env) {
-    if (new URL(request.url).pathname !== "/") return page("", { status: 404 });
+    const url = new URL(request.url);
+    if (url.protocol === "http:") {
+      url.protocol = "https:";
+      return Response.redirect(url, 303);
+    }
+    if (url.pathname !== "/") return page("", { status: 404 });
     if (request.method === "GET") return page();
     if (request.method !== "POST") return page("", { status: 405, allow: true });
 
