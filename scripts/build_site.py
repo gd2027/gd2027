@@ -107,17 +107,6 @@ def deadline(key):
     return e(DATA.get(key) or 'To be confirmed')
 
 
-def submission_milestones():
-    milestones = [
-        ('Abstract submissions close', 'abstract_deadline'),
-        ('Early registration and payment deadline', 'early_registration_deadline'),
-        ('Registration and payment deadline', 'registration_deadline'),
-    ]
-    if DATA.get('full_paper_deadline'):
-        milestones.insert(1, ('Full paper submission deadline', 'full_paper_deadline'))
-    return milestones
-
-
 def topic_keywords():
     return ''.join(f'<li>{e(name)}</li>' for name in TOPIC_KEYWORDS)
 
@@ -214,10 +203,6 @@ def executive_management_committee():
 
 def submissions():
     heading = page_heading('Abstracts & downloads', 'Abstract submission', 'We welcome abstracts on gas discharges and their applications.')
-    milestones = ''.join(
-        f'<div class="detail-row"><span class="label">{e(label)}</span>{deadline(key)}</div>'
-        for label, key in submission_milestones()
-    )
     template_path = DATA.get('abstract_template')
     if template_path:
         template_file = ROOT / template_path
@@ -230,16 +215,18 @@ def submissions():
         template = f'<a href="{e(template_url)}"{download}>download the abstract template</a>'
         prepare = f'Please {template} and complete it.'
     submit = form_link('abstract_submission_url', 'Submit via Jisc', 'button') or '<p>The submission link will be available here.</p>'
-    return heading + f'''<section class="page-content"><div class="wrap content-grid"><div><h2>How to submit</h2>
-  <div class="submission-steps">
-    <h3>Step 1. Prepare your abstract</h3>
-    <p>{prepare} Save it as a single PDF named <strong>FirstName_LastName_GD2027Abstract.pdf</strong>, using the corresponding author’s name.</p>
-    <h3>Step 2. Submit your abstract</h3>
-    {submit}
+    return heading + f'''<section class="page-content"><div class="wrap content-grid submission-content">
+  <div>
+    <h2>How to submit</h2>
+    <div class="submission-steps">
+      <h3>Step 1. Prepare your abstract</h3>
+      <p>{prepare} Save it as a single PDF named <strong>FirstName_LastName_GD2027Abstract.pdf</strong>, using the corresponding author’s name.</p>
+      <h3>Step 2. Submit your abstract</h3>
+      {submit}
+    </div>
+    <p>Authors of accepted abstracts will be invited to submit a full paper.</p>
+    <p>For enquiries, please contact <a href="mailto:{e(DATA['email'])}">{e(DATA['email'])}</a>.</p>
   </div>
-  <p>Authors of accepted abstracts will be invited to submit a full paper.</p>
-  <p>For enquiries, please contact <a href="mailto:{e(DATA['email'])}">{e(DATA['email'])}</a>.</p></div>
-  </div><aside><div class="detail-panel"><h2>Deadlines and updates</h2>{milestones}<a class="button light" href="{KEY_DATES_URL}">All key dates</a></div><div class="info-note"><a href="mailto:{e(DATA['email'])}">Contact the organising team</a></div></aside>
 </div></section>'''
 
 

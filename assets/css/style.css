@@ -160,8 +160,6 @@ p { margin-bottom: 1.25rem; }
 .detail-row:last-of-type { border: 0; }
 .detail-row .label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
 .detail-panel .button { margin-top: 18px; width: 100%; }
-.info-note { background: var(--sage); padding: 18px 23px; border-left: 2px solid #8aa897; font-size: 15px; color: #486259; margin-top: 28px; }
-.info-note p:last-child { margin-bottom: 0; }
 .topic-details { display: grid; grid-template-columns: 1fr 1fr; gap: 0 50px; }
 .topic-detail { border-top: 1px solid var(--line); padding: 27px 0; }
 .topic-detail h2 { font-family: var(--sans); font-size: 23px; letter-spacing: -.03em; font-weight: 550; margin-bottom: 11px; }
@@ -177,6 +175,7 @@ p { margin-bottom: 1.25rem; }
 .date-table tbody th { font-weight: 600; }
 .date-table td { color: var(--muted); }
 .date-table td a { color: var(--ink); }
+.submission-content { grid-template-columns: minmax(0, 45rem); }
 .submission-steps { margin-bottom: 24px; }
 .submission-steps h3 { font-size: 21px; margin-bottom: 10px; }
 .submission-steps strong { overflow-wrap: anywhere; }
