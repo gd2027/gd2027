@@ -37,9 +37,9 @@ def _column_name(value: str) -> str:
     return ''.join(value.split()).casefold()
 
 
-def read_submission_updates(path: Path, id_column: Optional[str] = None) -> dict[str, Optional[str]]:
+@contextmanager
+def _response_csv(path, id_column):
     column_name = id_column or 'Response ID'
-    updates: dict[str, Optional[str]] = {}
     try:
         with Path(path).open(encoding='utf-8-sig', newline='') as export:
             rows = csv.reader(export, strict=True)
@@ -48,35 +48,81 @@ def read_submission_updates(path: Path, id_column: Optional[str] = None) -> dict
             if len(matches) != 1:
                 raise ValueError('Choose a single response ID column in the CSV export.')
             id_index = matches[0]
-            status_columns = [
-                index for index, name in enumerate(header)
-                if index != id_index and _column_name(name) == 'status'
-            ]
-            if len(status_columns) > 1:
-                raise ValueError('Include only one Status column in the CSV export.')
-            status_index = status_columns[0] if status_columns else None
 
-            for row in rows:
-                if not any(value.strip() for value in row):
-                    continue
-                try:
-                    response_id = _response_id(row[id_index])
-                except (IndexError, ValueError):
-                    raise ValueError(f'Invalid or missing response ID on CSV line {rows.line_num}.') from None
-                field = row[status_index] if status_index is not None and status_index < len(row) else ''
-                status = '-'.join(field.casefold().replace('-', ' ').split())
-                status = _CSV_STATUS_ALIASES.get(status, status)
-                if field.strip() and status not in STATUS_LABELS:
-                    choices = ', '.join(STATUS_LABELS.values())
-                    raise ValueError(f'Invalid Status on CSV line {rows.line_num}. Use {choices}, or leave it blank.')
-                previous = updates.get(response_id)
-                if previous and status and previous != status:
-                    raise ValueError(f'Conflicting statuses for the same response ID on CSV line {rows.line_num}.')
-                updates[response_id] = status or previous
+            def responses():
+                for row in rows:
+                    if not any(value.strip() for value in row):
+                        continue
+                    try:
+                        response_id = _response_id(row[id_index])
+                    except (IndexError, ValueError):
+                        raise ValueError(f'Invalid or missing response ID on CSV line {rows.line_num}.') from None
+                    yield response_id, row, rows.line_num
+
+            yield header, id_index, responses()
     except (csv.Error, UnicodeError):
         raise ValueError('Provide a valid UTF-8 CSV export.') from None
 
+
+def read_submission_updates(path: Path, id_column: Optional[str] = None) -> dict[str, Optional[str]]:
+    updates: dict[str, Optional[str]] = {}
+    with _response_csv(path, id_column) as (header, id_index, responses):
+        status_columns = [
+            index for index, name in enumerate(header)
+            if index != id_index and _column_name(name) == 'status'
+        ]
+        if len(status_columns) > 1:
+            raise ValueError('Include only one Status column in the CSV export.')
+        status_index = status_columns[0] if status_columns else None
+
+        for response_id, row, line in responses:
+            field = row[status_index] if status_index is not None and status_index < len(row) else ''
+            status = '-'.join(field.casefold().replace('-', ' ').split())
+            status = _CSV_STATUS_ALIASES.get(status, status)
+            if field.strip() and status not in STATUS_LABELS:
+                choices = ', '.join(STATUS_LABELS.values())
+                raise ValueError(f'Invalid Status on CSV line {line}. Use {choices}, or leave it blank.')
+            previous = updates.get(response_id)
+            if previous and status and previous != status:
+                raise ValueError(f'Conflicting statuses for the same response ID on CSV line {line}.')
+            updates[response_id] = status or previous
     return updates
+
+
+def read_submission_contacts(path: Path, id_column: Optional[str] = None,
+                             email_column: Optional[str] = None) -> dict[str, str]:
+    email_headings = {
+        'email', 'emailaddress', 'pleaseprovideyouremailaddress', 'correspondingauthoremail',
+        'correspondingauthorsemail', 'correspondingauthoremailaddress', 'correspondingauthorsemailaddress',
+    }
+    if email_column:
+        email_headings = {_column_name(email_column)}
+
+    contacts = {}
+    with _response_csv(path, id_column) as (header, id_index, responses):
+        matches = []
+        for index, name in enumerate(header):
+            if index == id_index:
+                continue
+            if not email_column:
+                number, dot, question = name.partition('.')
+                if dot and number.strip().isdigit():
+                    name = question
+                name = name.replace("'", "").replace("’", "")
+            if _column_name(name) in email_headings:
+                matches.append(index)
+        if len(matches) > 1 or (email_column and not matches):
+            raise ValueError('Choose a single author email column with --email-column.')
+        email_index = matches[0] if matches else None
+        for response_id, row, line in responses:
+            email = row[email_index].strip() if email_index is not None and email_index < len(row) else ''
+            if email and not email.isprintable():
+                raise ValueError(f'Invalid author email on CSV line {line}.')
+            previous = contacts.get(response_id, '')
+            if previous and email and previous != email:
+                raise ValueError(f'Conflicting author emails for the same response ID on CSV line {line}.')
+            contacts[response_id] = email or previous
+    return contacts
 
 
 def _access_code(secret: bytes, response_id: str) -> str:

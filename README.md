@@ -127,11 +127,13 @@ python3 -m abstract_tracking.cloudflare_admin init-key "$gd2027_private_dir/acce
 
 在 Jisc 下载带 `Response ID` 的 CSV 后，可以在 Excel 加一列 `Status`。在需要更新的稿件旁填 `Received`、`Under review`、`Accepted` 或 `Not accepted`，再保存为 **CSV UTF-8**。CSV 可以留在下载文件夹。
 
-运行一次 `import-csv` 就会导入新编号，并应用表中填写的状态。状态留空或 CSV 没有 `Status` 列时，已有稿件保留当前状态，新稿显示 **Received**。已填写的状态以导入文件为准，重复导入相同状态不会新增历史。新作者的私人查询码仍按稿件生成并发送。
+运行一次 `import-csv` 就会导入新编号，并应用表中填写的状态。状态留空或 CSV 没有 `Status` 列时，已有稿件保留当前状态，新稿显示 **Received**。已填写的状态以导入文件为准，重复导入相同状态不会新增历史。
+
+用 `access-codes` 一次导出同一份 CSV 里所有稿件的查询码。它会在原 CSV 旁边生成一份以 `-access-codes.csv` 结尾的私人文件，每行包含投稿编号、通讯作者邮箱、查询码和查询网址。把对应那一行的查询信息单独发给通讯作者，整份表保存在组委会私有目录。
 
 ```bash
 python3 -m abstract_tracking.cloudflare_admin --remote import-csv "$HOME/Downloads/gd2027-status.csv"
-python3 -m abstract_tracking.cloudflare_admin --remote access-code RESPONSE_ID --key-file "$gd2027_private_dir/access.key"
+python3 -m abstract_tracking.cloudflare_admin --remote access-codes "$HOME/Downloads/gd2027-status.csv"
 ```
 
 ### Python WSGI 托管

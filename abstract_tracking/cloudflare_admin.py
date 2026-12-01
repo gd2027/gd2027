@@ -3,6 +3,7 @@
 import argparse
 import base64
 import binascii
+import csv
 import json
 import os
 from pathlib import Path
@@ -11,13 +12,13 @@ import shutil
 import subprocess
 from tempfile import NamedTemporaryFile
 
-from .store import STATUS_LABELS, _access_code, _response_id, read_submission_updates
+from .store import STATUS_LABELS, _access_code, _response_id, read_submission_contacts, read_submission_updates
 
 
 _ROOT = Path(__file__).resolve().parents[1]
 _PROJECT = _ROOT / 'cloudflare'
 _KEY_BYTES = 32
-_IMPORT_BATCH_SIZE = 80
+_D1_BATCH_SIZE = 80
 
 
 def _encode_key(key):
@@ -97,8 +98,8 @@ def _import_ids(args):
     submissions = list(read_submission_updates(args.file, args.id_column).items())
     if submissions:
         with NamedTemporaryFile(suffix='.sql', mode='w', encoding='utf-8') as statements:
-            for start in range(0, len(submissions), _IMPORT_BATCH_SIZE):
-                batch = submissions[start : start + _IMPORT_BATCH_SIZE]
+            for start in range(0, len(submissions), _D1_BATCH_SIZE):
+                batch = submissions[start : start + _D1_BATCH_SIZE]
                 ids = ', '.join(f'({_sql_text(response_id)})' for response_id, _ in batch)
                 statements.write(
                     f'INSERT INTO submissions (response_id) VALUES {ids} '
@@ -120,6 +121,50 @@ def _import_ids(args):
     print(f'Processed {len(submissions)} response ID(s). Status supplied for {count}.')
 
 
+def _export_access_codes(args):
+    source = args.file.expanduser()
+    output = (args.output or source.with_name(f'{source.stem}-access-codes.csv')).expanduser().absolute()
+    if output.resolve().is_relative_to(_ROOT):
+        raise ValueError('Save the access codes outside the website checkout.')
+    if output.exists() or output.is_symlink():
+        raise ValueError('The output file already exists. Choose another path with --output.')
+
+    contacts = read_submission_contacts(source, args.id_column, args.email_column)
+    if not contacts:
+        raise ValueError('No response IDs were found in the CSV.')
+    key = _read_key(args.key_file)
+    ids = list(contacts)
+    registered = set()
+    for start in range(0, len(ids), _D1_BATCH_SIZE):
+        batch = ', '.join(_sql_text(response_id) for response_id in ids[start : start + _D1_BATCH_SIZE])
+        rows = _query(args, f'SELECT response_id FROM submissions WHERE response_id IN ({batch})')
+        registered.update(row['response_id'] for row in rows)
+    missing = len(contacts.keys() - registered)
+    if missing:
+        raise ValueError(f'Import the CSV first. {missing} response ID(s) are missing from the tracker.')
+
+    config = json.loads((_ROOT / 'content/conference.json').read_text(encoding='utf-8'))
+    status_page = config.get('abstract_status_url') or ''
+    with NamedTemporaryFile(mode='w', dir=output.parent, encoding='utf-8-sig', newline='') as pending:
+        writer = csv.writer(pending, quoting=csv.QUOTE_ALL)
+        writer.writerow(('Response ID', 'Corresponding author email', 'Access code', 'Status page'))
+        for response_id, email in contacts.items():
+            values = (response_id, email, _access_code(key, response_id), status_page)
+            # Keep leading formula characters as text when Excel opens the CSV.
+            writer.writerow('\t' + value if value.startswith(tuple('=+-@＝＋－＠')) else value for value in values)
+        pending.flush()
+        os.fsync(pending.fileno())
+        try:
+            os.link(pending.name, output)
+        except FileExistsError:
+            raise ValueError('The output file already exists. Choose another path with --output.') from None
+
+    print(f'Saved {len(contacts)} private access code(s) to {output}')
+    missing_email = sum(not email for email in contacts.values())
+    if missing_email:
+        print(f'{missing_email} row(s) have no author email in the source CSV.')
+
+
 def main():
     parser = argparse.ArgumentParser(description='Manage the Cloudflare GD2027 abstract tracker.')
     parser.add_argument('--remote', action='store_true', help='Use the live D1 database instead of local D1.')
@@ -136,6 +181,13 @@ def main():
     access_code = commands.add_parser('access-code', help='Show the private code for an imported response ID.')
     access_code.add_argument('response_id')
     access_code.add_argument('--key-file', type=Path, required=True, help='File matching the Worker secret.')
+    access_codes = commands.add_parser('access-codes', help='Export private codes for all imported IDs in a Jisc CSV.')
+    access_codes.add_argument('file', type=Path)
+    access_codes.add_argument('--output', type=Path, help='Private CSV path. Defaults to a new file beside the input.')
+    access_codes.add_argument('--key-file', type=Path, default=Path.home() / '.gd2027-tracking/access.key',
+                              help='File matching the Worker secret. Defaults to the conference key.')
+    access_codes.add_argument('--id-column', help='Name of the CSV ID column if it differs from Response ID.')
+    access_codes.add_argument('--email-column', help='Name of the author email column if it cannot be detected.')
     args = parser.parse_args()
 
     if args.remote and args.persist_to:
@@ -146,6 +198,8 @@ def main():
             print('Private tracker key created.')
         elif args.command == 'import-csv':
             _import_ids(args)
+        elif args.command == 'access-codes':
+            _export_access_codes(args)
         else:
             response_id = _response_id(args.response_id)
             reference = _sql_text(response_id)
