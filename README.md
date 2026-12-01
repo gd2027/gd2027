@@ -65,7 +65,7 @@ python3 scripts/build_site.py
 2. 打开仓库 **Settings → Pages**。
 3. Source 选择 **Deploy from a branch**。
 4. Branch 选择 **main**，目录选择 **/ (root)**，点击 **Save**。
-5. 等待 GitHub 完成发布，网站地址为 https://xueyongshef.github.io/gd2027/ 。
+5. 等待 GitHub 完成发布，网站地址为 https://gd2027.github.io/gd2027/ 。
 
 `.nojekyll` 告诉 GitHub Pages 直接发布这些静态文件。以后推送到 `main`，GitHub Pages 会自动更新网站。
 
