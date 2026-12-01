@@ -85,6 +85,7 @@ def page(filename, title, description, main):
         'description': f"{CONFERENCE_NAME}. {DATA['dates']}, {DATA['city']}, {DATA['country']}.",
     }
     structured_json = json.dumps(structured, ensure_ascii=False).replace('<', '\\u003c')
+    favicon_version = hashlib.sha256((ROOT / 'assets/images/favicon.svg').read_bytes()).hexdigest()[:10]
     style_version = hashlib.sha256((ROOT / 'assets/css/style.css').read_bytes()).hexdigest()[:10]
     script_version = hashlib.sha256((ROOT / 'assets/js/main.js').read_bytes()).hexdigest()[:10]
     return f'''<!doctype html>
@@ -92,7 +93,7 @@ def page(filename, title, description, main):
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)} | GD2027 · Liverpool</title><meta name="description" content="{e(description)}">
 <meta name="theme-color" content="#112e3b"><meta property="og:title" content="{e(title)} | GD2027"><meta property="og:description" content="{e(description)}"><meta property="og:type" content="website">
-<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/css/style.css?v={style_version}"><script src="assets/js/main.js?v={script_version}" defer></script>
+<link rel="icon" href="assets/images/favicon.svg?v={favicon_version}" type="image/svg+xml"><link rel="stylesheet" href="assets/css/style.css?v={style_version}"><script src="assets/js/main.js?v={script_version}" defer></script>
 <script type="application/ld+json">{structured_json}</script>
 <noscript><style>@media(max-width:960px){{.site-header{{position:static}}.header-inner{{flex-wrap:wrap;padding-block:18px}}.menu-toggle{{display:none}}.site-nav{{display:flex;position:static;flex-direction:row;flex-wrap:wrap;box-shadow:none;padding:0;border:0}}.site-nav a{{padding:8px 10px}}}}</style></noscript>
 </head><body>{header(filename)}<main id="main">{main}</main>{contact_strip() if filename != 'index.html' else ''}</body></html>
