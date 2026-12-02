@@ -198,24 +198,27 @@ def key_dates():
 </div></section>'''
 
 
-def executive_management_committee():
-    members = DATA.get('executive_management_committee', [])
-    if members:
-        items = ''.join(f'<li>{e(member)}</li>' for member in members)
-        content = f'<ul class="body-copy">{items}</ul>'
-    else:
-        content = '<p class="body-copy">Committee members to be announced.</p>'
-    return f'''<section class="committee" id="executive-management-committee" aria-labelledby="committee-heading">
-  <h2 id="committee-heading">Executive Management Committee</h2>
-  {content}
+def committee_section(key, title, members):
+    section_id = key.replace('_', '-')
+    items = '\n'.join(f'    <li>{e(member)}</li>' for member in members)
+    return f'''<section class="committee" id="{section_id}" aria-labelledby="{section_id}-heading">
+  <h2 id="{section_id}-heading">{e(title)}</h2>
+  <ul class="body-copy">
+{items}
+  </ul>
 </section>'''
 
 
 def committee_members():
-    if not DATA.get('executive_management_committee'):
+    committees = [
+        ('local_organising_committee', 'Local Organising Committee'),
+        ('executive_management_committee', 'Executive Management Committee'),
+    ]
+    sections = [committee_section(key, title, DATA[key]) for key, title in committees if DATA.get(key)]
+    if not sections:
         return page_heading('Committee members', 'Committee members', 'Committee members will be announced here.')
     heading = page_heading('Committee members', 'Committee members', '')
-    return heading + f'<div class="page-content"><div class="wrap">{executive_management_committee()}</div></div>'
+    return heading + f'<div class="page-content"><div class="wrap">{"".join(sections)}</div></div>'
 
 
 def programme():

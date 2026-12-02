@@ -51,6 +51,17 @@
   "early_registration_deadline": "31 July 2027",
   "registration_deadline": "13 August 2027",
   "executive_management_committee": [],
+  "local_organising_committee": [
+    "Prof Joseph Yan (Chair)",
+    "Prof James Walsh",
+    "Prof Xin Tu",
+    "Dr Chao Long",
+    "Dr Christos Zachariades",
+    "Dr Kirsty McKay",
+    "Dr Mohammad Hasan",
+    "Dr Xue Yong",
+    "Mr Jim Humphries"
+  ],
   "abstract_submission_url": "https://app.onlinesurveys.jisc.ac.uk/s/liverpool/gd2027",
   "abstract_status_url": "https://gd2027-abstract-tracker.gd2027liv.workers.dev/",
   "registration_url": "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=MVElUymxEECG4UdL_X6AdhDhi7ACoJ5Oofj2np8QZvdUMVYyVTMyQVpHWkdJTzVQTVNTMlZUOTRWUC4u",
