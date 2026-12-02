@@ -34,10 +34,10 @@ KEY_DATES_URL = 'index.html#key-dates'
 NAV = [
     ('index.html', 'Home'),
     ('scientific-topics.html', 'Scientific topics'),
-    ('committee-members.html', 'Committee members'),
-    ('programme.html', 'Programme'),
     ('submissions.html', 'Abstracts & downloads'),
+    ('programme.html', 'Programme'),
     ('venue.html#travel', 'Transport and accommodation'),
+    ('committee-members.html', 'Committee members'),
     ('venue.html', 'Venue'),
 ]
 TOPICS = [
