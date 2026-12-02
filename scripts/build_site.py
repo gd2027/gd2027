@@ -66,7 +66,7 @@ def header(active):
     return f'''<a class="skip-link" href="#main">Skip to main content</a>
 <div class="utility"><div class="wrap"><p>{e(DATA['university'])} <span class="place">&nbsp; / &nbsp; {e(DATA['country'])}</span></p><p>{e(DATA['dates'])}</p></div></div>
 <header class="site-header"><div class="wrap header-inner">
-  <a class="brand" href="index.html" aria-label="GD2027 home"><img class="brand-logo" src="figure/logo.JPG" width="1408" height="768" alt=""></a>
+  <a class="brand" href="index.html" aria-label="GD2027 home"><div><div class="brand-word">GD<span>2027</span></div><span class="brand-tag">GAS DISCHARGES AND THEIR APPLICATIONS</span></div></a>
   <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu {icon('menu')}</button>
   <nav class="site-nav" id="site-nav" aria-label="Main navigation">{links}</nav>
 </div></header>'''
