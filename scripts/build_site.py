@@ -163,7 +163,6 @@ def home():
   <p><strong>Call for Abstracts is now open.</strong> <a href="submissions.html">Abstract submission</a></p>
   <p>For any enquiries, please contact <strong><a href="mailto:{e(DATA['email'])}">{e(DATA['email'])}</a></strong>.</p></div>
   {key_dates()}
-  {executive_management_committee()}
   </article>
   {local_guide()}
 </div></section>
