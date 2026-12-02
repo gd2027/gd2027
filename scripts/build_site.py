@@ -31,7 +31,15 @@ def icon(name, cls=''):
 
 
 KEY_DATES_URL = 'index.html#key-dates'
-NAV = [('index.html', 'Home'), ('scientific-topics.html', 'Scientific topics'), ('submissions.html', 'Abstracts & downloads'), ('venue.html#travel', 'Transport and accommodation'), ('venue.html', 'Venue')]
+NAV = [
+    ('index.html', 'Home'),
+    ('scientific-topics.html', 'Scientific topics'),
+    ('committee-members.html', 'Committee members'),
+    ('programme.html', 'Programme'),
+    ('submissions.html', 'Abstracts & downloads'),
+    ('venue.html#travel', 'Transport and accommodation'),
+    ('venue.html', 'Venue'),
+]
 TOPICS = [
     ('Arcs', 'Arc formation, behaviour and applications, including in switchgear.'),
     ('Corona, Barrier and Surface Discharges', 'Discharges in non-uniform fields, across dielectric barriers and along surfaces.'),
@@ -96,7 +104,9 @@ def page(filename, title, description, main):
 
 
 def page_heading(label, heading, intro):
-    return f'''<section class="page-heading"><div class="wrap"><div class="breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span>{e(label)}</div><span class="eyebrow">{e(label)}</span><h1>{heading}</h1><p class="intro">{intro}</p></div></section>'''
+    eyebrow = f'<span class="eyebrow">{e(label)}</span>' if label != heading else ''
+    intro_markup = f'<p class="intro">{intro}</p>' if intro else ''
+    return f'''<section class="page-heading"><div class="wrap"><div class="breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span>{e(label)}</div>{eyebrow}<h1>{heading}</h1>{intro_markup}</div></section>'''
 
 
 def deadline(key):
@@ -134,7 +144,7 @@ def home():
       <div class="hero-meta"><span>{icon('calendar')}{e(DATA['dates'])}</span><span>{icon('pin')}{e(DATA['city'])}, {e(DATA['country'])}</span></div>
       <div class="hero-actions"><a class="button" href="submissions.html">Abstract submission</a>{form_link('registration_url', 'Register', 'button hero-register')}<a class="text-link" href="#key-dates">Key dates</a></div>
     </div>
-    <div class="hero-keywords"><span class="eyebrow">Scientific keywords</span><ul aria-label="Scientific keywords">
+    <div class="hero-keywords"><span class="eyebrow">Scientific topics</span><ul aria-label="Scientific topics">
 {topic_list_items()}
     </ul></div>
   </div>
@@ -200,6 +210,17 @@ def executive_management_committee():
   <h2 id="committee-heading">Executive Management Committee</h2>
   {content}
 </section>'''
+
+
+def committee_members():
+    if not DATA.get('executive_management_committee'):
+        return page_heading('Committee members', 'Committee members', 'Committee members will be announced here.')
+    heading = page_heading('Committee members', 'Committee members', '')
+    return heading + f'<div class="page-content"><div class="wrap">{executive_management_committee()}</div></div>'
+
+
+def programme():
+    return page_heading('Programme', 'Programme', 'The conference programme will be announced here.')
 
 
 def submissions():
@@ -302,6 +323,8 @@ def main():
     page_contents = [
         ('index.html', CONFERENCE_NAME, f"{CONFERENCE_NAME} (GD2027), {DATA['dates']}, {DATA['university']}, {DATA['country']}.", home()),
         ('scientific-topics.html', 'Scientific topics', 'Explore the scientific scope of GD2027: gas discharges, thermal and non-thermal plasmas, pulsed power, light sources, switchgear, environmental and medical applications.', scientific_topics()),
+        ('committee-members.html', 'Committee members', 'Committee members for GD2027 in Liverpool.', committee_members()),
+        ('programme.html', 'Programme', 'The GD2027 conference programme.', programme()),
         ('submissions.html', 'Abstracts & downloads', 'Submit an abstract for GD2027, download abstract and full paper templates, and check submission deadlines.', submissions()),
         ('submission-status.html', 'Check your submission status', 'Check the status of your GD2027 abstract submission.', submission_status()),
         ('venue.html', 'Venue', 'GD2027 at the University of Liverpool, hosted by the Department of Electrical Engineering and Electronics, 12–17 September 2027.', venue()),
