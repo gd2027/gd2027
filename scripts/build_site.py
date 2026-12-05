@@ -243,10 +243,9 @@ def submissions():
         download = ' download' if template_path else ''
         template = f'<a href="{e(template_url)}"{download}>download the abstract template</a>'
         prepare = f'Please {template} and complete it.'
-    submit = form_link('abstract_submission_url', 'Submit via Jisc', 'button') or '<p>The submission link will be available here.</p>'
-    status_link = form_link('abstract_status_url', 'Check your submission status')
-    if not status_link:
-        status_link = '<a href="submission-status.html">Check your submission status</a>'
+    submit = form_link('abstract_submission_url', 'Submit at EasyChair', 'button') or (
+        '<p><strong>Submit at EasyChair</strong> (link coming soon).</p>'
+    )
     return heading + f'''<section class="page-content"><div class="wrap content-grid submission-content">
   <div>
     <h2>How to submit</h2>
@@ -255,9 +254,8 @@ def submissions():
       <h3>Step 1. Prepare your abstract</h3>
       <p>{prepare} Save it as a single PDF named <strong>FirstName_LastName_GD2027Abstract.pdf</strong>, using the corresponding author’s name.</p>
       <h3>Step 2. Submit your abstract</h3>
-      <p>In the Jisc form, select the scientific topic that best fits your abstract, then upload your PDF.</p>
+      <p>Select the scientific topic that best fits your abstract and upload your PDF.</p>
       {submit}
-      <p>{status_link}</p>
     </div>
     <p>Authors of accepted abstracts will be invited to submit a full paper.</p>
     <p>For enquiries, please contact <a href="mailto:{e(DATA['email'])}">{e(DATA['email'])}</a>.</p>
@@ -266,14 +264,10 @@ def submissions():
 
 
 def submission_status():
-    tracker = form_link('abstract_status_url', 'Open status tracker', 'button')
-    intro = 'Have your Jisc Response ID and private access code ready.' if tracker else (
-        'The online tracker is being prepared. If you contact the organising team about your submission, '
-        'please include your Jisc Response ID.'
-    )
+    intro = f'For enquiries about an existing submission, please contact <a href="mailto:{e(DATA["email"])}">{e(DATA["email"])}</a>.'
     heading = page_heading('Abstracts & downloads', 'Check your submission status', intro)
-    return heading + f'''<section class="page-content"><div class="wrap">
-  {tracker or '<a href="submissions.html" class="text-link">Back to abstract submission</a>'}
+    return heading + '''<section class="page-content"><div class="wrap">
+  <a href="submissions.html" class="text-link">Back to abstract submission</a>
 </div></section>'''
 
 

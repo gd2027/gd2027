@@ -73,7 +73,7 @@ python3 scripts/build_site.py
 
 会议日期为 **2027 年 9 月 12–17 日**。当前征稿、审稿和注册日期见首页的 **Key dates**。2027 年 4 月 30 日为全文投稿详情公布日期。交通指南见 **Venue** 页面的 **Planning your visit**。会场房间、住宿和详细日程待公布。
 
-首页的 **Abstract submission** 按钮进入 **Abstracts & downloads** 页面。**How to submit** 的第一步提供 GD2027 摘要模板下载，第二步链接到 Jisc 投稿表单。作者填写模板后以单个 PDF 提交，表单地址通过 `content/conference.json` 中的 `abstract_submission_url` 维护。研究范围沿用 GD2026 的主题。委员会和历届会议资料见 GD2023 的历史页面。[GD2026 投稿模板](https://www.gd2026.org.uk/abstract--full-paper-template-format.html) · [GD2026 科学主题](https://www.gd2026.org.uk/scientific-topics.html) · [GD2023 会议档案](https://www.inp-greifswald.de/en/news/events/events-detail/23rd-international-conference-on-gas-discharges-and-their-applications)
+首页的 **Abstract submission** 按钮进入 **Abstracts & downloads** 页面。**How to submit** 的第一步提供 GD2027 摘要模板下载，第二步显示 **Submit at EasyChair**，链接待补充。作者填写模板后以单个 PDF 提交，EasyChair 地址通过 `content/conference.json` 中的 `abstract_submission_url` 维护。研究范围沿用 GD2026 的主题。委员会和历届会议资料见 GD2023 的历史页面。[GD2026 投稿模板](https://www.gd2026.org.uk/abstract--full-paper-template-format.html) · [GD2026 科学主题](https://www.gd2026.org.uk/scientific-topics.html) · [GD2023 会议档案](https://www.inp-greifswald.de/en/news/events/events-detail/23rd-international-conference-on-gas-discharges-and-their-applications)
 
 首页右侧提供院系介绍、研究页面及利物浦景点的官方链接。这些链接和简短介绍在 `content/conference.json` 的 `department_about_url`、`department_research_url` 和 `local_attractions` 中维护。
 
@@ -123,7 +123,7 @@ python3 -m abstract_tracking.cloudflare_admin init-key "$gd2027_private_dir/acce
 (cd cloudflare && npx wrangler deploy --secrets-file "$gd2027_private_dir/secrets.env")
 ```
 
-上线前用测试编号和查询码验证部署返回的 HTTPS 地址，确认目标地区的作者可以打开。将验证通过的网址填到 `content/conference.json` 的 `abstract_status_url`，运行 `python3 scripts/build_site.py` 并发布，**Check your submission status** 链接就会打开查询服务。网址留空时，该链接会打开官网的查询说明页。[Cloudflare 部署文档](https://developers.cloudflare.com/workers/configuration/secrets/#upload-secrets-alongside-code)
+上线前用测试编号和查询码验证部署返回的 HTTPS 地址，确认目标地区的作者可以打开。查询服务可通过部署后的 HTTPS 地址单独访问。[Cloudflare 部署文档](https://developers.cloudflare.com/workers/configuration/secrets/#upload-secrets-alongside-code)
 
 在 Jisc 下载带 `Response ID` 的 CSV 后，可以在 Excel 加一列 `Status`。在需要更新的稿件旁填 `Received`、`Under review`、`Accepted` 或 `Not accepted`，再保存为 **CSV UTF-8**。CSV 可以留在下载文件夹。
 
@@ -136,9 +136,32 @@ python3 -m abstract_tracking.cloudflare_admin --remote import-csv "$HOME/Downloa
 python3 -m abstract_tracking.cloudflare_admin --remote access-codes "$HOME/Downloads/gd2027-status.csv"
 ```
 
+### 从会议 Gmail 批量发收稿回执
+
+用 `gd2027liv@gmail.com` 打开一份组委会专用的 Google Sheet。首次选择 **扩展程序 → Apps Script**，粘贴 [gd2027_receipts.gs](scripts/gd2027_receipts.gs) 的内容，保存后刷新表格。脚本里的 `RECEIPT_BCC` 可留空，也可以填一个接收密送的地址。
+
+1. 从 Jisc 导出 **Uncoded CSV**，勾选 **Include response IDs**。表格至少需要 `Response ID` 和通讯作者邮箱两列。第一次只选还没发过回执的投稿，以免重发之前手动发过的邮件。
+2. 在同一份 Google Sheet 中用 **文件 → 导入** 把 CSV 加入一个工作表，或将这两列粘贴进去。如果要随信发送私人查询码，可以直接使用上面生成的 `-access-codes.csv`。导入时把编号保留为文本。
+3. 选中本批工作表，点击 **GD2027 → Preview and send receipts**，核对后点 **Yes**。首次执行时需要在会议 Gmail 账号授权。脚本给每位作者单独发信并记录投稿编号，重复导入会跳过已经记录的编号。
+
+保留 **GD2027 receipt log** 工作表。如果某行显示 **Check Gmail**，在 Gmail 的已发送邮件里按 Response ID 查看是否已发。已发的可保留该行并标为 **Sent**。确认没有发出时，移除这条日志后再运行。
+
+### 在 VS Code 终端用 Python 发回执
+
+从 Jisc 导出带 `Response ID` 和通讯作者邮箱的 **Uncoded CSV**。在 VS Code 打开本仓库，在终端先预览收件人和正文，再运行发送命令。第一次使用只导出还没通过 Gmail 或 Google Sheet 发过回执的投稿。Python 与 Google Sheet 的发送记录各自独立。
+
+```bash
+python3 -m abstract_tracking.email_receipts ~/Downloads/gd2027.csv
+python3 -m abstract_tracking.email_receipts ~/Downloads/gd2027.csv --send
+```
+
+发送时，在终端输入 `SEND`，再输入会议 Gmail 的 [应用专用密码](https://support.google.com/accounts/answer/185833)。该密码需要账号先开启两步验证。Python 会把已处理的 Response ID 保存在 `~/.gd2027-tracking/email-receipts.sqlite3`。如果邮件发送结果不确定，后续运行会跳过该编号，请先在 Gmail 已发送邮件中核对。
+
+如需 Gemini 润色，在 Python 环境安装 `google-genai`，将 [Gemini API 密钥](https://ai.google.dev/gemini-api/docs/api-key) 配置为终端的 `GEMINI_API_KEY`，再在命令后加 `--gemini`。每批只生成一份通用文案，程序会先预览。作者邮箱和 Response ID 由 Python 在本地加入。
+
 ### Python WSGI 托管
 
-正式上线时，使用有 HTTPS 的学校托管或获批准的服务。将 `GD2027_TRACKING_DIR` 指向仓库之外的持久化私有目录，通过 WSGI 部署 `abstract_tracking.web:create_app`。组委会通过有权访问该私有目录的服务器账号运行管理命令，同时备份数据库和密钥。确认作者查询流程后，将 HTTPS 网址填入 `content/conference.json` 的 `abstract_status_url` 并重新生成网站，投稿页的 **Check your submission status** 链接就会打开查询服务。
+正式上线时，使用有 HTTPS 的学校托管或获批准的服务。将 `GD2027_TRACKING_DIR` 指向仓库之外的持久化私有目录，通过 WSGI 部署 `abstract_tracking.web:create_app`。组委会通过有权访问该私有目录的服务器账号运行管理命令，同时备份数据库和密钥。查询服务可通过部署后的 HTTPS 地址单独访问。
 
 选择托管服务时，要有持久磁盘和仅供组委会使用的管理终端。例如可在获批准的 Render Python 服务上将磁盘挂载到 `/var/data`，设置 `GD2027_TRACKING_DIR=/var/data/gd2027`，启动 `gunicorn 'abstract_tracking.web:create_app()'`，再从托管终端执行 `init`、`import-csv` 和 `set-status`。服务器重启后同一磁盘上的状态和历史仍可查询。[Render 持久磁盘](https://render.com/docs/disks) · [Render 终端](https://render.com/docs/ssh)
 
