@@ -45,9 +45,11 @@
       "description": "Discover the museum's collections and exhibitions."
     }
   ],
-  "launch_month": "1st December 2026",
-  "abstract_deadline": "7th February 2027",
-  "full_paper_deadline": null,
+  "launch_month": "7 December 2026",
+  "abstract_deadline": "7 February 2027",
+  "abstract_acceptance_notification": "5 March 2027",
+  "full_paper_deadline": "30 April 2027",
+  "full_paper_review_notification": "31 May 2027",
   "early_registration_deadline": "31 July 2027",
   "registration_deadline": "13 August 2027",
   "executive_management_committee": [],

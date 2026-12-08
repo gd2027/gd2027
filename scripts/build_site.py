@@ -161,6 +161,7 @@ def home():
   <p>The conference will be hosted by the {e(DATA['department'])} at the {e(DATA['university'])}.</p>
   <p>The conference will bring together researchers and practitioners working on gas discharges and their applications. Topics span low- to high-pressure plasmas and thermal to non-thermal plasmas, with applications including pulsed-power technology, light sources, switchgear, environmental technologies and medicine.</p>
   <p><strong>Call for Abstracts is now open.</strong> <a href="submissions.html">Abstract submission</a></p>
+  <p>Registration fees, including early-bird and standard rates and fees for accompanying persons, will be announced here soon.</p>
   <p>For any enquiries, please contact <strong><a href="mailto:{e(DATA['email'])}">{e(DATA['email'])}</a></strong>.</p></div>
   {key_dates()}
   </article>
@@ -179,7 +180,9 @@ def key_dates():
     milestones = [
         ('launch_month', 'Abstract submissions open'),
         ('abstract_deadline', 'Abstract submissions close'),
+        ('abstract_acceptance_notification', 'Abstract acceptance notifications and invitations to submit a full paper'),
         ('full_paper_deadline', 'Full paper submission deadline'),
+        ('full_paper_review_notification', 'Full paper review and notification'),
         ('early_registration_deadline', 'Early registration and payment deadline'),
         ('registration_deadline', 'Registration and payment deadline'),
         ('dates', 'GD2027 conference at the University of Liverpool'),
