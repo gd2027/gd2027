@@ -14,6 +14,7 @@ gd2027/
 ├── scientific-topics.html       会议主题
 ├── key-dates.html               旧链接，跳转至首页的重要日期
 ├── submissions.html             投稿与下载
+├── registration.html            注册说明与表单入口
 ├── venue.html                   会场信息
 ├── documents/                   所有会议文件集中放这里
 │   ├── gd2027-call-for-abstracts.docx  原始征稿通知（内容未改动）
@@ -77,7 +78,7 @@ python3 scripts/build_site.py
 
 首页右侧提供院系介绍、研究页面及利物浦景点的官方链接。这些链接和简短介绍在 `content/conference.json` 的 `department_about_url`、`department_research_url` 和 `local_attractions` 中维护。
 
-顶部导航的 **Registration** 和首页的 **Register** 按钮链接到 Microsoft Forms 的参会者填写页面，在新标签页中打开。链接通过 `content/conference.json` 的 `registration_url` 维护。应使用“收集回复 / Collect responses”提供的填写地址，避免使用 `DesignPageV2.aspx` 编辑地址。当前表单已在未登录状态下验证可查看，未填写或提交测试数据。注册信息由 Microsoft Forms 收集，本网站不保存表单回复。
+顶部导航的 **Registration** 和首页的 **Register** 按钮均进入官网注册页。注册页的 **Register** 按钮在新标签页中打开 Microsoft Forms 的参会者填写页面。表单链接通过 `content/conference.json` 的 `registration_url` 维护。应使用“收集回复 / Collect responses”提供的填写地址，避免使用 `DesignPageV2.aspx` 编辑地址。当前表单已在未登录状态下验证可查看，未填写或提交测试数据。注册信息由 Microsoft Forms 收集，本网站不保存表单回复。
 
 ## 摘要状态查询
 

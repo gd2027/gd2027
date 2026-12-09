@@ -31,6 +31,7 @@ def icon(name, cls=''):
 
 
 KEY_DATES_URL = 'index.html#key-dates'
+REGISTRATION_PAGE = 'registration.html'
 NAV = [
     ('index.html', 'Home'),
     ('scientific-topics.html', 'Scientific topics'),
@@ -62,7 +63,9 @@ def header(active):
     for url, label in NAV:
         current = ' aria-current="page"' if url == active else ''
         links += f'<a href="{url}"{current}>{label}</a>'
-    links += form_link('registration_url', 'Registration', 'nav-registration')
+    if DATA.get('registration_url'):
+        current = ' aria-current="page"' if active == REGISTRATION_PAGE else ''
+        links += f'<a class="nav-registration" href="{REGISTRATION_PAGE}"{current}>Registration</a>'
     return f'''<a class="skip-link" href="#main">Skip to main content</a>
 <div class="utility"><div class="wrap"><p>{e(DATA['university'])} <span class="place">&nbsp; / &nbsp; {e(DATA['country'])}</span></p><p>{e(DATA['dates'])}</p></div></div>
 <header class="site-header"><div class="wrap header-inner">
@@ -137,12 +140,13 @@ def local_guide():
 
 
 def home():
+    register = f'<a class="button hero-register" href="{REGISTRATION_PAGE}">Register</a>' if DATA.get('registration_url') else ''
     return f'''<section class="hero" aria-labelledby="hero-heading">
   <img class="hero-image" src="figure/University-of-Liverpool-Image-Gallery-2.jpg.webp" alt="Red-brick University of Liverpool campus buildings overlooking a green courtyard" fetchpriority="high" width="2200" height="1366">
   <div class="wrap hero-layout">
     <div><span class="eyebrow">{e(DATA['short_name'])}</span><h1 id="hero-heading">{e(CONFERENCE_NAME)}</h1>
       <div class="hero-meta"><span>{icon('calendar')}{e(DATA['dates'])}</span><span>{icon('pin')}{e(DATA['city'])}, {e(DATA['country'])}</span></div>
-      <div class="hero-actions"><a class="button" href="submissions.html">Abstract submission</a>{form_link('registration_url', 'Register', 'button hero-register')}<a class="text-link" href="#key-dates">Key dates</a></div>
+      <div class="hero-actions"><a class="button" href="submissions.html">Abstract submission</a>{register}<a class="text-link" href="#key-dates">Key dates</a></div>
     </div>
     <div class="hero-keywords"><span class="eyebrow">Scientific topics</span><ul aria-label="Scientific topics">
 {topic_list_items()}
@@ -266,6 +270,14 @@ def submissions():
 </div></section>'''
 
 
+def registration():
+    heading = page_heading('Registration', 'Registration', '')
+    return heading + f'''<section class="page-content"><div class="wrap"><div class="body-copy">
+  <p>You should only register once. Before filling in the form, please check the registration fees and conference dinner ticket price. When your registration details are received successfully, a confirmation email with an invoice for the fees will be sent to your registered email address.</p>
+  {form_link('registration_url', 'Register', 'button')}
+</div></div></section>'''
+
+
 def submission_status():
     intro = f'For enquiries about an existing submission, please contact <a href="mailto:{e(DATA["email"])}">{e(DATA["email"])}</a>.'
     heading = page_heading('Abstracts & downloads', 'Check your submission status', intro)
@@ -325,6 +337,7 @@ def main():
         ('committee-members.html', 'Committee members', 'Committee members for GD2027 in Liverpool.', committee_members()),
         ('programme.html', 'Programme', 'The GD2027 conference programme.', programme()),
         ('submissions.html', 'Abstracts & downloads', 'Submit an abstract for GD2027, download abstract and full paper templates, and check submission deadlines.', submissions()),
+        (REGISTRATION_PAGE, 'Registration', 'Register for the GD2027 conference in Liverpool.', registration()),
         ('submission-status.html', 'Check your submission status', 'Check the status of your GD2027 abstract submission.', submission_status()),
         ('venue.html', 'Venue', 'GD2027 at the University of Liverpool, hosted by the Department of Electrical Engineering and Electronics, 12–17 September 2027.', venue()),
     ]
