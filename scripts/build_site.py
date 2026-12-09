@@ -169,7 +169,7 @@ def home():
   {key_dates()}
   <div class="body-copy">
   <h3 id="fees">Registration fees</h3>
-  <table class="date-table" aria-labelledby="fees">
+  <table class="date-table fees-table" aria-labelledby="fees">
     <thead>
       <tr><th scope="col">Category</th><th scope="col">Early-bird fee</th><th scope="col">Normal fee</th></tr>
     </thead>

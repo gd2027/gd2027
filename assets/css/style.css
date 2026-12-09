@@ -181,6 +181,9 @@ p { margin-bottom: 1.25rem; }
 .home-dates .date-table { font-size: .9375rem; line-height: 1.55; }
 .home-dates .date-table th, .home-dates .date-table td { padding-bottom: 10px; }
 .home-dates .date-table tbody th, .home-dates .date-table td { padding-top: 10px; }
+.fees-table { line-height: 1.55; }
+.fees-table :is(th, td) { padding-bottom: 8px; }
+.fees-table tbody :is(th, td) { padding-top: 8px; }
 .submission-content { grid-template-columns: minmax(0, 45rem); }
 .submission-steps { margin-bottom: 24px; }
 .submission-steps h3 { font-size: 21px; margin-bottom: 10px; }
