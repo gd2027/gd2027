@@ -177,6 +177,10 @@ p { margin-bottom: 1.25rem; }
 .date-table tbody th { font-weight: 600; }
 .date-table td { color: var(--muted); }
 .date-table td a { color: var(--ink); }
+.home-dates .section-heading { gap: 12px; margin-bottom: 20px; }
+.home-dates .date-table { font-size: .9375rem; line-height: 1.55; }
+.home-dates .date-table th, .home-dates .date-table td { padding-bottom: 10px; }
+.home-dates .date-table tbody th, .home-dates .date-table td { padding-top: 10px; }
 .submission-content { grid-template-columns: minmax(0, 45rem); }
 .submission-steps { margin-bottom: 24px; }
 .submission-steps h3 { font-size: 21px; margin-bottom: 10px; }

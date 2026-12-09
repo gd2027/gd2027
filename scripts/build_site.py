@@ -165,9 +165,22 @@ def home():
   <p>The conference will be hosted by the {e(DATA['department'])} at the {e(DATA['university'])}.</p>
   <p>The conference will bring together researchers and practitioners working on gas discharges and their applications. Topics span low- to high-pressure plasmas and thermal to non-thermal plasmas, with applications including pulsed-power technology, light sources, switchgear, environmental technologies and medicine.</p>
   <p><strong>Call for Abstracts is now open.</strong> <a href="submissions.html">Abstract submission</a></p>
-  <p>Registration fees, including early-bird and standard rates and fees for accompanying persons, will be announced here soon.</p>
   <p>For any enquiries, please contact <strong><a href="mailto:{e(DATA['email'])}">{e(DATA['email'])}</a></strong>.</p></div>
   {key_dates()}
+  <div class="body-copy">
+  <h3 id="fees">Registration fees</h3>
+  <table class="date-table" aria-labelledby="fees">
+    <thead>
+      <tr><th scope="col">Category</th><th scope="col">Early-bird fee</th><th scope="col">Normal fee</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Deadline</th><td>{deadline('early_registration_deadline')}</td><td>{deadline('registration_deadline')}</td></tr>
+      <tr><th scope="row">Standard</th><td>£650</td><td>£800</td></tr>
+      <tr><th scope="row">Student</th><td>£350</td><td>£450</td></tr>
+      <tr><th scope="row">Accompanying person (per person)</th><td>£350</td><td>£450</td></tr>
+    </tbody>
+  </table>
+  </div>
   </article>
   {local_guide()}
 </div></section>
@@ -273,7 +286,7 @@ def submissions():
 def registration():
     heading = page_heading('Registration', 'Registration', '')
     return heading + f'''<section class="page-content"><div class="wrap"><div class="body-copy">
-  <p>You should only register once. Before filling in the form, please check the registration fees and conference dinner ticket price. When your registration details are received successfully, a confirmation email with an invoice for the fees will be sent to your registered email address.</p>
+  <p>You should only register once. Before filling in the form, please check the <a href="index.html#fees">registration fees</a> and conference dinner ticket price. When your registration details are received successfully, a confirmation email with an invoice for the fees will be sent to your registered email address.</p>
   {form_link('registration_url', 'Register', 'button')}
 </div></div></section>'''
 
