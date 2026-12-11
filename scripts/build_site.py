@@ -196,6 +196,7 @@ def scientific_topics():
 def key_dates():
     milestones = [
         ('launch_month', 'Abstract submissions open'),
+        ('early_registration_opening', 'Early bird registration open'),
         ('abstract_deadline', 'Abstract submissions close'),
         ('abstract_acceptance_notification', 'Abstract acceptance notifications and invitations to submit a full paper'),
         ('full_paper_deadline', 'Full paper submission deadline'),
@@ -286,6 +287,7 @@ def submissions():
 def registration():
     heading = page_heading('Registration', 'Registration', '')
     return heading + f'''<section class="page-content"><div class="wrap"><div class="body-copy">
+  <p>Early-bird registration opens on {deadline('early_registration_opening')}.</p>
   <p>You should only register once. Before filling in the form, please check the <a href="index.html#fees">registration fees</a> and conference dinner ticket price. When your registration details are received successfully, a confirmation email with an invoice for the fees will be sent to your registered email address.</p>
   {form_link('registration_url', 'Register', 'button')}
 </div></div></section>'''
